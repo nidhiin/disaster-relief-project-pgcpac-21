@@ -16,6 +16,7 @@
   ],
   "scripts": {
     "setup": "node scripts/setup.mjs",
+    "setup:local": "node scripts/setup-local.mjs",
     "doctor": "node scripts/doctor.mjs",
     "dev": "turbo run dev --filter=web --filter=api",
     "dev:web": "turbo run dev --filter=web",

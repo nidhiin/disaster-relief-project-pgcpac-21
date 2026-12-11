@@ -30,14 +30,7 @@ Keeping the `@repo/*` namespace is fine (it is private). To change it, replace `
 
 ## Remove the examples
 
-Everything demo-related is isolated:
-
-**Web**
-
-1. Delete `apps/web/src/features/examples/`.
-2. In `apps/web/src/routes/router.tsx` remove the `exampleRoutes` import and `...exampleRoutes`.
-3. In `apps/web/src/config/navigation.ts` remove `exampleNavGroup`.
-4. Optional: `npm uninstall leaflet react-leaflet @types/leaflet -w web` (and `recharts` if you do not use charts).
+The remaining examples are in the API and shared packages.
 
 **API**
 

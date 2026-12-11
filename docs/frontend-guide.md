@@ -106,7 +106,7 @@ const form = useForm<UpdateProfileInput>({
 </form>;
 ```
 
-Each field wires the label, `aria-invalid`, description and error message. When the API rejects a submission with field `details` (validation errors, or a 409 such as "email already in use"), `applyServerFieldErrors(form, error)` from `src/utils/form-errors.ts` puts each message under its input. See `features/examples/forms` for a complete example.
+Each field wires the label, `aria-invalid`, description and error message. When the API rejects a submission with field `details` (validation errors, or a 409 such as "email already in use"), `applyServerFieldErrors(form, error)` from `src/utils/form-errors.ts` puts each message under its input. See `features/auth/components/register-form.tsx` for an example.
 
 ## UI components (shadcn/ui)
 

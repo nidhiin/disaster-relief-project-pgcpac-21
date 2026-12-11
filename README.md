@@ -26,6 +26,15 @@ npm run db:seed      # create an admin + demo users (credentials printed by setu
 npm run dev          # web → http://localhost:5173 · API → http://localhost:3000
 ```
 
+On Ubuntu with MySQL 8 installed as the `mysql` system service, use the local setup after `npm install`:
+
+```bash
+npm run setup:local
+npm run dev
+```
+
+The setup uses `sudo` to start MySQL and provision databases for this checkout. It updates the three database URLs in `apps/api/.env`, generates Prisma Client, and applies the checked-in migrations. Run `npm run db:seed` if you want demo data.
+
 - API docs (Swagger UI): http://localhost:3000/api/docs
 - Something wrong? Run `npm run doctor`, then see [docs/troubleshooting.md](docs/troubleshooting.md).
 

@@ -6,11 +6,4 @@ export const PATHS = {
   dashboard: '/dashboard',
   profile: '/profile',
   adminUsers: '/admin/users',
-  examples: {
-    api: '/examples/api',
-    forms: '/examples/forms',
-    charts: '/examples/charts',
-    map: '/examples/map',
-    realtime: '/examples/realtime',
-  },
 } as const;

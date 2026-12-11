@@ -2,7 +2,6 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { LoadingState } from '@repo/ui/composites/loading-state';
 import { ROLES } from '@repo/shared';
 import { RouteError } from '@/components/route-error';
-import { exampleRoutes } from '@/features/examples/routes';
 import { LoginPage } from '@/features/auth/login-page';
 import { RegisterPage } from '@/features/auth/register-page';
 import { AppLayout } from '@/layouts/app-layout';
@@ -55,7 +54,6 @@ export const routes: RouteObject[] = [
                   },
                 ],
               },
-              ...exampleRoutes,
             ],
           },
         ],

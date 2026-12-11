@@ -98,7 +98,8 @@ if (api.created) {
   console.log('  (stored in apps/api/.env as SEED_ADMIN_PASSWORD / SEED_DEMO_PASSWORD)');
 }
 
-console.log(`
+if (!process.argv.includes('--env-only'))
+  console.log(`
 ${bold('Next steps')}
   1. npm run db:up        ${yellow('# start MySQL in Docker (or use your own MySQL, see docs/database-guide.md)')}
   2. npm run db:migrate   ${yellow('# create tables')}
