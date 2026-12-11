@@ -1,0 +1,37 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    ignore:
+      # Node types must match the runtime major (Node 24, see .nvmrc/engines).
+      # Bump them together with the runtime, not on their own.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    groups:
+      # Batch related updates to reduce PR noise.
+      react:
+        patterns: ['react', 'react-dom', '@types/react*', 'react-router']
+      prisma:
+        patterns: ['prisma', '@prisma/*']
+      lint-and-format:
+        patterns: ['eslint*', '@eslint/*', 'typescript-eslint', 'prettier*', 'globals']
+      testing:
+        patterns:
+          ['vitest', '@vitest/*', '@testing-library/*', 'jsdom', 'supertest', '@types/supertest']
+      radix-and-ui:
+        patterns: ['radix-ui', '@radix-ui/*', 'lucide-react', 'tailwindcss', '@tailwindcss/*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directories: ['/apps/api', '/apps/web']
+    schedule:
+      interval: monthly
+    ignore:
+      # Stay on the Node LTS line used everywhere else (Node 24).
+      - dependency-name: 'node'
+        update-types: ['version-update:semver-major']
