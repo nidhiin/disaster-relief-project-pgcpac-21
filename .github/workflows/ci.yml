@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      # Dedicated, throw-away MySQL for integration tests.
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: app_db_test
+          MYSQL_USER: app_user
+          MYSQL_PASSWORD: ci_password
+          MYSQL_ROOT_PASSWORD: ci_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -pci_root_password --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    env:
+      # Tests never read real .env files in CI; these values are throw-away.
+      DATABASE_URL_TEST: mysql://app_user:ci_password@127.0.0.1:3306/app_db_test
+      TURBO_TELEMETRY_DISABLED: '1'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Cache Turborepo
+        uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+
+      - name: 1. Install dependencies
+        run: npm ci
+
+      - name: 2. Generate Prisma Client
+        run: npm run db:generate
+
+      - name: 3. Check formatting
+        run: npm run format:check
+
+      - name: 4. Lint
+        run: npm run lint
+
+      - name: 5. Type-check
+        run: npm run typecheck
+
+      - name: 6. Unit tests
+        run: npm run test
+
+      - name: 7. Integration tests (MySQL)
+        run: npm run test:integration
+
+      - name: 8. Production build
+        run: npm run build

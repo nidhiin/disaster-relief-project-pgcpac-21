@@ -1,0 +1,63 @@
+import {
+  buildPaginationMeta,
+  ERROR_CODES,
+  toSkipTake,
+  type Paginated,
+  type UserDto,
+} from '@repo/shared';
+import { ConflictError, ForbiddenError, NotFoundError } from '../../errors';
+import { toUserDto } from './users.mapper';
+import type { UserRepository } from './users.repository';
+import type { ListUsersQuery, UpdateProfileInput } from './users.validators';
+
+export interface UserService {
+  getProfile(userId: string): Promise<UserDto>;
+  updateProfile(userId: string, input: UpdateProfileInput): Promise<UserDto>;
+  listUsers(query: ListUsersQuery): Promise<Paginated<UserDto>>;
+}
+
+export function createUserService(deps: { users: UserRepository }): UserService {
+  const { users } = deps;
+
+  async function getActiveUser(userId: string) {
+    const user = await users.findById(userId);
+    if (!user) throw new NotFoundError('User not found');
+    if (!user.isActive)
+      throw new ForbiddenError('Account is disabled', ERROR_CODES.ACCOUNT_DISABLED);
+    return user;
+  }
+
+  return {
+    async getProfile(userId) {
+      return toUserDto(await getActiveUser(userId));
+    },
+
+    async updateProfile(userId, input) {
+      const user = await getActiveUser(userId);
+      if (input.email && input.email !== user.email) {
+        const existing = await users.findByEmail(input.email);
+        if (existing) throw emailTakenError('Email is already in use');
+      }
+      const updated = await users.update(userId, {
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.email !== undefined ? { email: input.email } : {}),
+      });
+      return toUserDto(updated);
+    },
+
+    async listUsers({ page, pageSize, search }) {
+      const { items, total } = await users.list({
+        ...toSkipTake(page, pageSize),
+        ...(search ? { search } : {}),
+      });
+      return {
+        items: items.map(toUserDto),
+        pagination: buildPaginationMeta(page, pageSize, total),
+      };
+    },
+  };
+}
+
+function emailTakenError(message: string) {
+  return new ConflictError(message, [{ path: 'email', message }]);
+}

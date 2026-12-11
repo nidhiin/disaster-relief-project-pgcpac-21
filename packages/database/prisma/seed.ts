@@ -1,0 +1,73 @@
+/**
+ * Development seed. Idempotent: safe to run many times; it never deletes data.
+ *
+ * The administrator account is created ONLY when SEED_ADMIN_EMAIL and
+ * SEED_ADMIN_PASSWORD are explicitly configured.
+ */
+import bcrypt from 'bcryptjs';
+import { createDatabaseClient } from '../src/client';
+import { loadEnvFiles } from '../src/env';
+import { Role } from '../src/generated/prisma/client';
+
+loadEnvFiles();
+
+const BCRYPT_ROUNDS = Number(process.env['BCRYPT_ROUNDS'] ?? 12);
+
+async function main(): Promise<void> {
+  if (process.env['NODE_ENV'] === 'production') {
+    throw new Error('Refusing to run the development seed with NODE_ENV=production.');
+  }
+  const url = process.env['DATABASE_URL'];
+  if (!url) throw new Error('DATABASE_URL is not set. Run `npm run setup` first.');
+
+  const prisma = createDatabaseClient({ url });
+  try {
+    const adminEmail = process.env['SEED_ADMIN_EMAIL']?.trim().toLowerCase();
+    const adminPassword = process.env['SEED_ADMIN_PASSWORD'];
+    const adminName = process.env['SEED_ADMIN_NAME']?.trim() || 'Administrator';
+
+    if (adminEmail && adminPassword) {
+      const existing = await prisma.user.findUnique({ where: { email: adminEmail } });
+      if (existing) {
+        console.info(`• Admin ${adminEmail} already exists, leaving it unchanged.`);
+      } else {
+        await prisma.user.create({
+          data: {
+            name: adminName,
+            email: adminEmail,
+            passwordHash: await bcrypt.hash(adminPassword, BCRYPT_ROUNDS),
+            role: Role.ADMIN,
+          },
+        });
+        console.info(`✓ Created admin ${adminEmail}`);
+      }
+    } else {
+      console.info('• SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD not set: skipping admin account.');
+    }
+
+    // Fictional demo users (password: SEED_DEMO_PASSWORD) so lists and pagination have data.
+    const demoPassword = process.env['SEED_DEMO_PASSWORD'];
+    if (demoPassword) {
+      const passwordHash = await bcrypt.hash(demoPassword, BCRYPT_ROUNDS);
+      const { count: created } = await prisma.user.createMany({
+        data: Array.from({ length: 15 }, (_, i) => ({
+          name: `Demo User ${i + 1}`,
+          email: `demo.user${i + 1}@example.com`,
+          passwordHash,
+          role: Role.USER,
+        })),
+        skipDuplicates: true, // never touches existing rows
+      });
+      console.info(`✓ Demo users ready (${created} new).`);
+    } else {
+      console.info('• SEED_DEMO_PASSWORD not set: skipping demo users.');
+    }
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+main().catch((error: unknown) => {
+  console.error(error);
+  process.exitCode = 1;
+});

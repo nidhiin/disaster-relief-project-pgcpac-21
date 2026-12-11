@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "web: dev",
+      "type": "npm",
+      "script": "dev:web",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^$" },
+        "background": { "activelyMatching": true, "beginsPattern": "VITE", "endsPattern": "Local:" }
+      }
+    },
+    { "label": "db: up", "type": "npm", "script": "db:up", "problemMatcher": [] },
+    {
+      "label": "db: studio",
+      "type": "npm",
+      "script": "db:studio",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    { "label": "check", "type": "npm", "script": "check", "problemMatcher": ["$tsc"] }
+  ]
+}

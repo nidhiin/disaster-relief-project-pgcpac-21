@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "prisma.prisma",
+    "vitest.explorer",
+    "editorconfig.editorconfig",
+    "ms-azuretools.vscode-containers",
+    "postman.postman-for-vscode",
+    "humao.rest-client",
+    "github.vscode-github-actions"
+  ]
+}

@@ -1,0 +1,34 @@
+# Local development services. Docker is OPTIONAL: you can use a locally
+# installed MySQL server instead (see docs/database-guide.md).
+#
+#   npm run db:up    → start MySQL and wait until it is healthy
+#   npm run db:down  → stop it (data is kept in the named volume)
+#
+# Values come from the root .env file (created by `npm run setup`).
+name: ${COMPOSE_PROJECT_NAME:-fullstack-template}
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-app_db}
+      MYSQL_USER: ${MYSQL_USER:-app_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env (run npm run setup)}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env (run npm run setup)}
+    ports:
+      # Bound to 127.0.0.1 so the database is NOT reachable from other machines.
+      - '127.0.0.1:${MYSQL_PORT:-3306}:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Creates the <db>_test and <db>_shadow databases on first start.
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u root -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  mysql_data:
