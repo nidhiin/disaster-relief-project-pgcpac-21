@@ -9,7 +9,7 @@ export const loginSchema = z.object({
 
 /**
  * Registration payload. `z.strictObject` rejects unknown keys, so a client
- * can never smuggle in `role: "ADMIN"`; the server also hard-codes USER.
+ * can never smuggle in `role: "ADMIN"`; the server always assigns CITIZEN.
  */
 export const registerSchema = z.strictObject({
   name: nameSchema,

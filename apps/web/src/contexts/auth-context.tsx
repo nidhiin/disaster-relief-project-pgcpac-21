@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       },
       setUser: (next) => applyUser(next),
-      hasRole: (...roles) => !!user && roles.includes(user.role),
+      hasRole: (...roles) => !!user && user.roles.some((held) => roles.includes(held)),
     }),
     [status, user, applyUser],
   );

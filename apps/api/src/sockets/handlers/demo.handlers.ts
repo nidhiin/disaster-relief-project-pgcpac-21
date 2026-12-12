@@ -37,7 +37,7 @@ export function registerDemoHandlers(io: AppSocketServer, socket: AppSocket, log
     io.emit('chat:message', {
       id: randomUUID(),
       text: parsed.data.text,
-      author: { id: socket.data.userId, name: socket.data.name, role: socket.data.role },
+      author: { id: socket.data.userId, name: socket.data.name, roles: socket.data.roles },
       createdAt: new Date().toISOString(),
     });
     ack({ ok: true });
@@ -46,7 +46,7 @@ export function registerDemoHandlers(io: AppSocketServer, socket: AppSocket, log
   // Protected event: authorization is enforced on the SERVER, not just hidden in the UI.
   socket.on('notification:broadcast', (payload, ack) => {
     if (typeof ack !== 'function') return;
-    if (socket.data.role !== ROLES.ADMIN) {
+    if (!socket.data.roles.includes(ROLES.ADMIN)) {
       ack({ ok: false, error: 'Forbidden: administrators only' });
       return;
     }

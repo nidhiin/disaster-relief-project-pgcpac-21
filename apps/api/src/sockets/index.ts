@@ -25,11 +25,11 @@ export function createSocketServer(httpServer: HttpServer, container: Container)
   const broadcastPresence = () => io.emit('presence:count', { online: io.engine.clientsCount });
 
   io.on('connection', (socket) => {
-    const { userId, role } = socket.data;
+    const { userId, roles } = socket.data;
     logger.debug({ userId, socketId: socket.id }, 'Socket connected');
 
     // Rooms make targeted messages easy: io.to(rooms.user(id)).emit(...)
-    void socket.join([rooms.user(userId), rooms.role(role)]);
+    void socket.join([rooms.user(userId), ...roles.map((role) => rooms.role(role))]);
 
     registerDemoHandlers(io, socket, logger);
     broadcastPresence();

@@ -1,10 +1,17 @@
 /**
- * Application roles. Keep in sync with the `Role` enum in
- * `packages/database/prisma/schema.prisma`.
+ * Application roles. A user can hold several. Keep in sync with the rows of the
+ * `roles` table (inserted by the initial migration in `packages/database/prisma/migrations`).
+ *
+ *   ADMIN         relief authority: manages disasters, camps, volunteers and SOS priority
+ *   CAMP_MANAGER  runs one or more relief camps, their stock and distribution
+ *   VOLUNTEER     verified helper who takes SOS assignments
+ *   CITIZEN       default for public registration: raises SOS requests
  */
 export const ROLES = {
   ADMIN: 'ADMIN',
-  USER: 'USER',
+  CAMP_MANAGER: 'CAMP_MANAGER',
+  VOLUNTEER: 'VOLUNTEER',
+  CITIZEN: 'CITIZEN',
 } as const;
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];

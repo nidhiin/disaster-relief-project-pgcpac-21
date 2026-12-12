@@ -128,7 +128,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["auth", "register"]
             },
-            "description": "Always creates a USER. Extra fields such as \"role\" are rejected."
+            "description": "Always creates a CITIZEN. Extra fields such as \"role\" are rejected."
           }
         },
         {

@@ -29,7 +29,7 @@ const session = (token: string) => ({
       id: '1',
       name: 'U',
       email: 'u@example.com',
-      role: 'USER',
+      roles: ['CITIZEN'],
       isActive: true,
       createdAt: '',
       updatedAt: '',

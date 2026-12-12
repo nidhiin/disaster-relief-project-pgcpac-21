@@ -15,8 +15,8 @@ import { createTestConfig } from '../helpers/config';
 
 const config = createTestConfig();
 const tokens = createTokenService(config.jwt);
-const adminToken = tokens.signAccessToken({ sub: 'admin-1', role: ROLES.ADMIN });
-const userToken = tokens.signAccessToken({ sub: 'user-1', role: ROLES.USER });
+const adminToken = tokens.signAccessToken({ sub: 'admin-1', roles: [ROLES.ADMIN] });
+const userToken = tokens.signAccessToken({ sub: 'user-1', roles: [ROLES.CITIZEN] });
 
 function buildApp(): Express {
   const app = express();
@@ -51,7 +51,7 @@ describe('authenticate middleware', () => {
   it('attaches the user id and role for a valid token', async () => {
     const res = await request(app).get('/me').set('Authorization', `Bearer ${userToken}`);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ userId: 'user-1', role: 'USER' });
+    expect(res.body).toEqual({ userId: 'user-1', roles: ['CITIZEN'] });
   });
 });
 

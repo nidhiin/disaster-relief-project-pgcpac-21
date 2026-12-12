@@ -21,7 +21,7 @@ export interface PongPayload {
 export interface ChatMessagePayload {
   id: string;
   text: string;
-  author: { id: string; name: string; role: Role };
+  author: { id: string; name: string; roles: Role[] };
   createdAt: string;
 }
 
@@ -54,7 +54,7 @@ export type InterServerEvents = Record<string, never>;
 /** Data the server attaches to each authenticated socket. */
 export interface SocketData {
   userId: string;
-  role: Role;
+  roles: Role[];
   name: string;
 }
 

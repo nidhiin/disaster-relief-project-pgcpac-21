@@ -70,12 +70,15 @@ export function createOpenApiDocument(serverUrl: string) {
         UpdateProfileRequest: jsonSchema(updateProfileSchema),
         User: {
           type: 'object',
-          required: ['id', 'name', 'email', 'role', 'isActive', 'createdAt', 'updatedAt'],
+          required: ['id', 'name', 'email', 'roles', 'isActive', 'createdAt', 'updatedAt'],
           properties: {
             id: { type: 'string' },
             name: { type: 'string' },
             email: { type: 'string', format: 'email' },
-            role: { type: 'string', enum: ['ADMIN', 'USER'] },
+            roles: {
+              type: 'array',
+              items: { type: 'string', enum: ['ADMIN', 'CAMP_MANAGER', 'VOLUNTEER', 'CITIZEN'] },
+            },
             isActive: { type: 'boolean' },
             createdAt: { type: 'string', format: 'date-time' },
             updatedAt: { type: 'string', format: 'date-time' },

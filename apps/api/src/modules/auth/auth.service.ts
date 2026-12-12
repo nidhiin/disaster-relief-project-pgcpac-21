@@ -71,7 +71,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
 
     return {
       user: toUserDto(user),
-      accessToken: tokens.signAccessToken({ sub: user.id, role: user.role }),
+      accessToken: tokens.signAccessToken({ sub: user.id, roles: user.roles }),
       expiresIn: tokens.accessTtl,
       refreshToken,
     };
@@ -86,8 +86,8 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         name: input.name,
         email: input.email,
         passwordHash: await passwords.hash(input.password),
-        // Public registration ALWAYS creates a regular user.
-        role: ROLES.USER,
+        // Public registration ALWAYS creates a citizen. Other roles are granted by an admin.
+        roles: [ROLES.CITIZEN],
       });
       return issueTokens(user, randomUUID(), ctx);
     },

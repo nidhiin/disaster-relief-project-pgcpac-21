@@ -6,7 +6,8 @@ export interface UserRecord {
   name: string;
   email: string;
   passwordHash: string;
-  role: Role;
+  roles: Role[];
+  /** Derived from `status === 'ACTIVE'`. */
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -16,7 +17,7 @@ export interface CreateUserData {
   name: string;
   email: string;
   passwordHash: string;
-  role: Role;
+  roles: Role[];
 }
 
 export interface UpdateUserData {

@@ -91,9 +91,13 @@ export function ProfilePage() {
           <CardContent>
             <dl className="grid gap-3 text-sm">
               <div>
-                <dt className="text-muted-foreground">Role</dt>
+                <dt className="text-muted-foreground">Roles</dt>
                 <dd>
-                  <Badge>{user.role}</Badge>
+                  {user.roles.map((role) => (
+                    <Badge key={role} className="mr-1">
+                      {role}
+                    </Badge>
+                  ))}
                 </dd>
               </div>
               <div>

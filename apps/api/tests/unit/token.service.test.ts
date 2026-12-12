@@ -19,8 +19,11 @@ function codeOf(fn: () => unknown): string | undefined {
 
 describe('TokenService', () => {
   it('round-trips access token claims', () => {
-    const token = tokens.signAccessToken({ sub: 'user-1', role: 'ADMIN' });
-    expect(tokens.verifyAccessToken(token)).toMatchObject({ sub: 'user-1', role: 'ADMIN' });
+    const token = tokens.signAccessToken({ sub: 'user-1', roles: ['ADMIN', 'CAMP_MANAGER'] });
+    expect(tokens.verifyAccessToken(token)).toMatchObject({
+      sub: 'user-1',
+      roles: ['ADMIN', 'CAMP_MANAGER'],
+    });
   });
 
   it('does not accept a refresh token as an access token (separate secrets)', () => {
@@ -29,7 +32,7 @@ describe('TokenService', () => {
   });
 
   it('reports expired tokens with TOKEN_EXPIRED', () => {
-    const expired = jwt.sign({ role: 'USER' }, config.jwt.accessSecret, {
+    const expired = jwt.sign({ roles: ['CITIZEN'] }, config.jwt.accessSecret, {
       subject: 'u',
       issuer: config.jwt.issuer,
       audience: config.jwt.audience,
@@ -39,12 +42,12 @@ describe('TokenService', () => {
   });
 
   it('rejects unsigned (alg: none) tokens', () => {
-    const unsigned = jwt.sign({ role: 'ADMIN', sub: 'u' }, '', { algorithm: 'none' });
+    const unsigned = jwt.sign({ roles: ['ADMIN'], sub: 'u' }, '', { algorithm: 'none' });
     expect(codeOf(() => tokens.verifyAccessToken(unsigned))).toBe(ERROR_CODES.UNAUTHORIZED);
   });
 
   it('rejects tokens with an unknown role', () => {
-    const token = jwt.sign({ role: 'ROOT' }, config.jwt.accessSecret, {
+    const token = jwt.sign({ roles: ['ROOT'] }, config.jwt.accessSecret, {
       subject: 'u',
       issuer: config.jwt.issuer,
       audience: config.jwt.audience,

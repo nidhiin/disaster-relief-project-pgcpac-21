@@ -25,7 +25,7 @@ export function socketAuth(tokens: TokenService) {
     try {
       const claims = tokens.verifyAccessToken(token);
       socket.data.userId = claims.sub;
-      socket.data.role = claims.role;
+      socket.data.roles = claims.roles;
       socket.data.name =
         typeof auth['name'] === 'string' ? auth['name'].slice(0, 100) : 'Anonymous';
 

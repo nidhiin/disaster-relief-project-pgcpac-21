@@ -6,7 +6,7 @@ declare global {
       /** Correlation id (from X-Request-Id or generated). */
       requestId: string;
       /** Set by the `authenticate` middleware. */
-      auth?: { userId: string; role: Role };
+      auth?: { userId: string; roles: Role[] };
     }
   }
 }

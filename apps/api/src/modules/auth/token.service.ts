@@ -51,8 +51,8 @@ export function createTokenService(config: AppConfig['jwt']): TokenService {
     accessTtl: config.accessTtl,
     refreshTtl: config.refreshTtl,
 
-    signAccessToken({ sub, role }) {
-      return jwt.sign({ role }, config.accessSecret, {
+    signAccessToken({ sub, roles }) {
+      return jwt.sign({ roles }, config.accessSecret, {
         ...common,
         algorithm: ALGORITHM,
         subject: sub,
@@ -62,10 +62,16 @@ export function createTokenService(config: AppConfig['jwt']): TokenService {
 
     verifyAccessToken(token) {
       const payload = verify(token, config.accessSecret);
-      if (!payload.sub || !isRole(payload['role']) || typeof payload.exp !== 'number') {
+      const roles: unknown = payload['roles'];
+      if (
+        !payload.sub ||
+        !Array.isArray(roles) ||
+        !roles.every(isRole) ||
+        typeof payload.exp !== 'number'
+      ) {
         throw new UnauthorizedError('Invalid token');
       }
-      return { sub: payload.sub, role: payload['role'], exp: payload.exp };
+      return { sub: payload.sub, roles, exp: payload.exp };
     },
 
     signRefreshToken({ sub, fam }) {

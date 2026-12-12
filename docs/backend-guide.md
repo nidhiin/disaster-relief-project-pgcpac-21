@@ -127,8 +127,8 @@ All env variables are validated by `src/config/env.ts` at startup; the server pr
 
 - The server is created in `src/sockets/index.ts` on the same port as the API.
 - `socketAuth` verifies the access token from `handshake.auth.token`. Errors: `unauthorized` or `token_expired` (the client refreshes and reconnects). When the token expires during a connection the server emits `auth:expired` and disconnects.
-- Each socket joins `user:<id>` and `role:<ROLE>` rooms. Target users with `io.to(rooms.user(id)).emit(...)`.
-- Protected events check `socket.data.role` **on the server** (see `notification:broadcast`).
+- Each socket joins `user:<id>` and `role:<ROLE>` rooms (one per role held). Target users with `io.to(rooms.user(id)).emit(...)`.
+- Protected events check `socket.data.roles` **on the server** (see `notification:broadcast`).
 
 ### Extending real-time
 

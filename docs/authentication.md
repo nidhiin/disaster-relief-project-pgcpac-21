@@ -13,7 +13,7 @@ Nothing long-lived is ever written to `localStorage` or `sessionStorage`.
 
 ### Register / login
 
-1. `POST /auth/register` (always creates a **USER**; unknown fields such as `role` are rejected) or `POST /auth/login`.
+1. `POST /auth/register` (always creates a **CITIZEN**; unknown fields such as `role` are rejected) or `POST /auth/login`.
 2. The API returns `{ user, accessToken, expiresIn }` and sets the refresh cookie.
 3. The web app keeps `accessToken` in memory and sends it as `Authorization: Bearer …`.
 
@@ -47,7 +47,7 @@ If a token that was already rotated is presented again (after a 10-second grace 
 
 ### Inactive accounts
 
-`isActive = false` → login returns `403 ACCOUNT_DISABLED` (only after the password is verified, so it does not leak account status), refresh revokes all the user's sessions, and `/users/me` returns `403`. Existing access tokens expire within 15 minutes.
+`status = INACTIVE` (`isActive = false` in the API) → login returns `403 ACCOUNT_DISABLED` (only after the password is verified, so it does not leak account status), refresh revokes all the user's sessions, and `/users/me` returns `403`. Existing access tokens expire within 15 minutes.
 
 ## Cookies and CSRF
 
@@ -79,13 +79,13 @@ bcrypt via `bcryptjs` (pure JavaScript, the same algorithm and hash format as th
 
 ## Authorization (roles)
 
-Roles: `ADMIN`, `USER` (`@repo/shared` `ROLES`).
+Roles: `ADMIN`, `CAMP_MANAGER`, `VOLUNTEER`, `CITIZEN` (`@repo/shared` `ROLES`). A user can hold several; the access token carries them as `roles`, and `authorize(...)` allows a request when the user holds at least one of the listed roles.
 
 ```ts
 router.get('/', authenticate(tokens), authorize(ROLES.ADMIN), controller.list);
 ```
 
-In the web app, `ProtectedRoute roles={[ROLES.ADMIN]}` and navigation `roles` hide what users cannot use, but **only the API enforces access**. Socket.IO events check `socket.data.role` on the server too.
+In the web app, `ProtectedRoute roles={[ROLES.ADMIN]}` and navigation `roles` hide what users cannot use, but **only the API enforces access**. Socket.IO events check `socket.data.roles` on the server too.
 
 Roles are read from the database at login and refresh, so a role change takes effect within one access-token lifetime.
 

@@ -1,5 +1,17 @@
 // Prisma schema: https://pris.ly/d/prisma-schema
 // After editing this file run `npm run db:migrate` from the repository root.
+//
+// Disaster Relief Coordination and Resource Tracking Platform (PGCP-AC-021).
+// 14 application tables + `sessions` (refresh tokens). See documentation/Data_Model.pdf.
+//
+// Conventions (agreed in the ER session):
+//   - MySQL tables and columns: snake_case, tables plural, primary key `<entity>_id`.
+//   - Prisma models: PascalCase singular; fields camelCase, mapped with @map / @@map.
+//   - Enum values: UPPER_CASE.
+//   - Referenced records are never deleted (onDelete: Restrict); deactivate them instead.
+//   - Ids are `cuid` strings (as in the original template), not auto-increment integers.
+//   - CHECK constraints (stock >= 0, occupancy <= capacity, coordinate ranges, score 0..100)
+//     live in the migration SQL because Prisma cannot express them.
 
 generator client {
   provider     = "prisma-client"
@@ -11,26 +23,124 @@ datasource db {
   provider = "mysql"
 }
 
-enum Role {
-  ADMIN
-  USER
+// ─────────────────────────────── Enums ───────────────────────────────
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
 }
 
+enum DisasterStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum CampStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum MovementType {
+  /// Stock received from outside the system: no source camp.
+  RECEIPT
+  /// Stock moved from one camp to another.
+  TRANSFER
+}
+
+/// Emergency categories used by the priority scoring model.
+enum EmergencyType {
+  TRAPPED
+  MEDICAL
+  FOOD_WATER
+  SHELTER
+  OTHER
+}
+
+enum SosStatus {
+  PENDING
+  VERIFIED
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+enum Priority {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum Availability {
+  AVAILABLE
+  UNAVAILABLE
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum AssignmentStatus {
+  ASSIGNED
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+// ───────────────────── Module 1: authentication and users ─────────────────────
+
 model User {
-  id           String   @id @default(cuid(2))
-  name         String   @db.VarChar(100)
-  email        String   @unique @db.VarChar(254)
-  passwordHash String   @map("password_hash") @db.VarChar(255)
-  role         Role     @default(USER)
-  isActive     Boolean  @default(true) @map("is_active")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  id           String     @id @default(cuid(2)) @map("user_id")
+  name         String     @map("full_name") @db.VarChar(100)
+  email        String     @unique @db.VarChar(254)
+  passwordHash String     @map("password_hash") @db.VarChar(255)
+  phone        String?    @db.VarChar(20)
+  address      String?    @db.Text
+  status       UserStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
 
-  sessions Session[]
+  sessions           Session[]
+  userRoles          UserRole[]
+  disastersCreated   Disaster[]
+  campsManaged       ReliefCamp[]
+  distributionsMade  ResourceDistribution[]
+  movementsPerformed ResourceMovement[]
+  sosRequests        SosRequest[]
+  statusChanges      SosStatusHistory[]
+  volunteerProfile   VolunteerProfile?
+  assignmentsMade    VolunteerAssignment[]
 
-  @@index([role])
+  @@index([status])
   @@index([createdAt])
   @@map("users")
+}
+
+model Role {
+  id          String  @id @default(cuid(2)) @map("role_id")
+  /// ADMIN (Authority), CAMP_MANAGER, VOLUNTEER or CITIZEN.
+  name        String  @unique @map("role_name") @db.VarChar(50)
+  description String? @db.Text
+
+  userRoles UserRole[]
+
+  @@map("roles")
+}
+
+/// Junction table: one user can hold several roles.
+model UserRole {
+  userId String @map("user_id")
+  roleId String @map("role_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
 }
 
 /// A login session. Each refresh token belongs to exactly one session row.
@@ -60,4 +170,254 @@ model Session {
   @@index([familyId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+// ───────────────── Module 2: disasters, areas and relief camps ─────────────────
+
+model Disaster {
+  id          String         @id @default(cuid(2)) @map("disaster_id")
+  name        String         @map("disaster_name") @db.VarChar(150)
+  type        String         @map("disaster_type") @db.VarChar(50)
+  description String?        @db.Text
+  severity    String?        @db.VarChar(20)
+  startDate   DateTime       @map("start_date")
+  endDate     DateTime?      @map("end_date")
+  status      DisasterStatus @default(ACTIVE)
+  createdById String         @map("created_by")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  createdBy   User           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  areas       AffectedArea[]
+  sosRequests SosRequest[]
+
+  @@index([status])
+  @@index([createdById])
+  @@map("disasters")
+}
+
+model AffectedArea {
+  id                 String   @id @default(cuid(2)) @map("area_id")
+  disasterId         String   @map("disaster_id")
+  name               String   @map("area_name") @db.VarChar(150)
+  district           String?  @db.VarChar(100)
+  state              String?  @db.VarChar(100)
+  latitude           Decimal  @db.Decimal(9, 6)
+  longitude          Decimal  @db.Decimal(9, 6)
+  severity           String?  @db.VarChar(20)
+  affectedPopulation Int?     @map("affected_population")
+  description        String?  @db.Text
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  disaster Disaster     @relation(fields: [disasterId], references: [id], onDelete: Restrict)
+  camps    ReliefCamp[]
+
+  @@index([disasterId])
+  @@map("affected_areas")
+}
+
+model ReliefCamp {
+  id               String     @id @default(cuid(2)) @map("camp_id")
+  areaId           String     @map("area_id")
+  managerId        String     @map("manager_id")
+  name             String     @map("camp_name") @db.VarChar(150)
+  address          String     @db.Text
+  latitude         Decimal    @db.Decimal(9, 6)
+  longitude        Decimal    @db.Decimal(9, 6)
+  capacity         Int
+  currentOccupancy Int        @default(0) @map("current_occupancy")
+  contactNumber    String     @map("contact_number") @db.VarChar(20)
+  status           CampStatus @default(ACTIVE)
+  createdAt        DateTime   @default(now()) @map("created_at")
+  updatedAt        DateTime   @updatedAt @map("updated_at")
+
+  area          AffectedArea           @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  manager       User                   @relation(fields: [managerId], references: [id], onDelete: Restrict)
+  inventory     CampInventory[]
+  distributions ResourceDistribution[]
+  movementsOut  ResourceMovement[]     @relation("MovementSource")
+  movementsIn   ResourceMovement[]     @relation("MovementDestination")
+
+  @@index([areaId])
+  @@index([managerId])
+  @@index([status])
+  @@map("relief_camps")
+}
+
+// ───────────── Module 3: resource inventory, distribution and movement ─────────────
+
+/// The shared catalogue of supply types.
+model Resource {
+  id          String   @id @default(cuid(2)) @map("resource_id")
+  name        String   @map("resource_name") @db.VarChar(100)
+  category    String   @db.VarChar(50)
+  unit        String   @db.VarChar(30)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  inventory     CampInventory[]
+  distributions ResourceDistribution[]
+  movements     ResourceMovement[]
+
+  @@unique([name, unit])
+  @@map("resources")
+}
+
+/// Stock of one resource at one camp.
+model CampInventory {
+  id                String   @id @default(cuid(2)) @map("inventory_id")
+  campId            String   @map("camp_id")
+  resourceId        String   @map("resource_id")
+  availableQuantity Decimal  @default(0) @map("available_quantity") @db.Decimal(12, 2)
+  minimumQuantity   Decimal  @default(0) @map("minimum_quantity") @db.Decimal(12, 2)
+  lastUpdated       DateTime @updatedAt @map("last_updated")
+
+  camp     ReliefCamp @relation(fields: [campId], references: [id], onDelete: Restrict)
+  resource Resource   @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+
+  @@unique([campId, resourceId])
+  @@index([resourceId])
+  @@map("camp_inventory")
+}
+
+model ResourceDistribution {
+  id               String   @id @default(cuid(2)) @map("distribution_id")
+  campId           String   @map("camp_id")
+  resourceId       String   @map("resource_id")
+  distributedById  String   @map("distributed_by")
+  quantity         Decimal  @db.Decimal(12, 2)
+  distributedTo    String   @map("distributed_to") @db.VarChar(150)
+  distributionDate DateTime @default(now()) @map("distribution_date")
+  remarks          String?  @db.Text
+
+  camp          ReliefCamp @relation(fields: [campId], references: [id], onDelete: Restrict)
+  resource      Resource   @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+  distributedBy User       @relation(fields: [distributedById], references: [id], onDelete: Restrict)
+
+  @@index([campId])
+  @@index([resourceId])
+  @@index([distributedById])
+  @@index([distributionDate])
+  @@map("resource_distributions")
+}
+
+/// Stock received at a camp (no source) or transferred between two camps.
+model ResourceMovement {
+  id                String       @id @default(cuid(2)) @map("movement_id")
+  resourceId        String       @map("resource_id")
+  sourceCampId      String?      @map("source_camp_id")
+  destinationCampId String?      @map("destination_camp_id")
+  type              MovementType @map("movement_type")
+  quantity          Decimal      @db.Decimal(12, 2)
+  performedById     String       @map("performed_by")
+  movementDate      DateTime     @default(now()) @map("movement_date")
+  remarks           String?      @db.Text
+
+  resource        Resource    @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+  sourceCamp      ReliefCamp? @relation("MovementSource", fields: [sourceCampId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  destinationCamp ReliefCamp? @relation("MovementDestination", fields: [destinationCampId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  performedBy     User        @relation(fields: [performedById], references: [id], onDelete: Restrict)
+
+  @@index([resourceId])
+  @@index([sourceCampId])
+  @@index([destinationCampId])
+  @@index([performedById])
+  @@index([movementDate])
+  @@map("resource_movements")
+}
+
+// ─────────────── Module 4: SOS requests and volunteer management ───────────────
+
+model SosRequest {
+  id             String        @id @default(cuid(2)) @map("sos_id")
+  userId         String        @map("user_id")
+  disasterId     String?       @map("disaster_id")
+  emergencyType  EmergencyType @map("emergency_type")
+  description    String        @db.Text
+  address        String?       @db.Text
+  latitude       Decimal       @db.Decimal(9, 6)
+  longitude      Decimal       @db.Decimal(9, 6)
+  peopleAffected Int           @default(1) @map("people_affected")
+  /// Suggested score, 0 to 100 (project scoring model).
+  priorityScore  Int           @default(0) @map("priority_score")
+  /// Current priority. Starts as the suggested one; an authority user may override it.
+  priority       Priority      @default(LOW)
+  status         SosStatus     @default(PENDING)
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  resolvedAt     DateTime?     @map("resolved_at")
+
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  disaster    Disaster?             @relation(fields: [disasterId], references: [id], onDelete: Restrict)
+  history     SosStatusHistory[]
+  assignments VolunteerAssignment[]
+
+  @@index([userId])
+  @@index([disasterId])
+  @@index([status])
+  @@index([priority])
+  @@index([createdAt])
+  @@map("sos_requests")
+}
+
+/// One row for every status change of an SOS request, including its creation.
+model SosStatusHistory {
+  id          String     @id @default(cuid(2)) @map("history_id")
+  sosId       String     @map("sos_id")
+  /// Null for the first entry, when the request is created.
+  oldStatus   SosStatus? @map("old_status")
+  newStatus   SosStatus  @map("new_status")
+  updatedById String     @map("updated_by")
+  remarks     String?    @db.Text
+  updatedAt   DateTime   @default(now()) @map("updated_at")
+
+  sos       SosRequest @relation(fields: [sosId], references: [id], onDelete: Restrict)
+  updatedBy User       @relation(fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@index([sosId, updatedAt])
+  @@index([updatedById])
+  @@map("sos_status_history")
+}
+
+model VolunteerProfile {
+  id                 String             @id @default(cuid(2)) @map("volunteer_id")
+  userId             String             @unique @map("user_id")
+  skills             String?            @db.Text
+  experience         String?            @db.VarChar(255)
+  availability       Availability       @default(AVAILABLE)
+  verificationStatus VerificationStatus @default(PENDING) @map("verification_status")
+  latitude           Decimal?           @db.Decimal(9, 6)
+  longitude          Decimal?           @db.Decimal(9, 6)
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  user        User                  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  assignments VolunteerAssignment[]
+
+  @@index([availability])
+  @@index([verificationStatus])
+  @@map("volunteer_profiles")
+}
+
+model VolunteerAssignment {
+  id              String           @id @default(cuid(2)) @map("assignment_id")
+  sosId           String           @map("sos_id")
+  volunteerId     String           @map("volunteer_id")
+  assignedById    String           @map("assigned_by")
+  taskDescription String?          @map("task_description") @db.Text
+  assignedAt      DateTime         @default(now()) @map("assigned_at")
+  status          AssignmentStatus @default(ASSIGNED) @map("assignment_status")
+  completionTime  DateTime?        @map("completion_time")
+  remarks         String?          @db.Text
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  sos        SosRequest       @relation(fields: [sosId], references: [id], onDelete: Restrict)
+  volunteer  VolunteerProfile @relation(fields: [volunteerId], references: [id], onDelete: Restrict)
+  assignedBy User             @relation(fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@index([sosId])
+  @@index([volunteerId, status])
+  @@index([assignedById])
+  @@map("volunteer_assignments")
 }

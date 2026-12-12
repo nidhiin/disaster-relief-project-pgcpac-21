@@ -8,5 +8,5 @@
 export { createDatabaseClient, isDatabaseHealthy, parseDatabaseUrl } from './client';
 export type { DatabaseClientOptions } from './client';
 export { defaultEnvFiles, loadEnvFiles, repoRoot } from './env';
-export { Prisma, PrismaClient, Role } from './generated/prisma/client';
+export { Prisma, PrismaClient } from './generated/prisma/client';
 export type { Session, User } from './generated/prisma/client';

@@ -88,7 +88,7 @@ export function AdminUsersPage() {
                   <TableRow>
                     <TableHead className="pl-4">Name</TableHead>
                     <TableHead>Email</TableHead>
-                    <TableHead>Role</TableHead>
+                    <TableHead>Roles</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="pr-4 text-right">Joined</TableHead>
                   </TableRow>
@@ -99,9 +99,15 @@ export function AdminUsersPage() {
                       <TableCell className="pl-4 font-medium">{u.name}</TableCell>
                       <TableCell>{u.email}</TableCell>
                       <TableCell>
-                        <Badge variant={u.role === 'ADMIN' ? 'default' : 'secondary'}>
-                          {u.role}
-                        </Badge>
+                        {u.roles.map((role) => (
+                          <Badge
+                            key={role}
+                            variant={role === 'ADMIN' ? 'default' : 'secondary'}
+                            className="mr-1"
+                          >
+                            {role}
+                          </Badge>
+                        ))}
                       </TableCell>
                       <TableCell>{u.isActive ? 'Active' : 'Disabled'}</TableCell>
                       <TableCell className="pr-4 text-right">

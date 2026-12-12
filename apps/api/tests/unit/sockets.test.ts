@@ -57,7 +57,7 @@ describe('Socket.IO authentication and authorization', () => {
   });
 
   it('reports expired tokens distinctly so clients can refresh', async () => {
-    const expired = jwt.sign({ role: 'USER' }, container.config.jwt.accessSecret, {
+    const expired = jwt.sign({ roles: ['CITIZEN'] }, container.config.jwt.accessSecret, {
       subject: 'u1',
       issuer: container.config.jwt.issuer,
       audience: container.config.jwt.audience,
@@ -67,7 +67,7 @@ describe('Socket.IO authentication and authorization', () => {
   });
 
   it('accepts valid tokens and answers ping with an ack', async () => {
-    const client = connect(tokens.signAccessToken({ sub: 'u1', role: 'USER' }));
+    const client = connect(tokens.signAccessToken({ sub: 'u1', roles: ['CITIZEN'] }));
     await connected(client);
     const pong = await client.timeout(2000).emitWithAck('ping', { sentAt: 123 });
     expect(pong.sentAt).toBe(123);
@@ -75,7 +75,7 @@ describe('Socket.IO authentication and authorization', () => {
   });
 
   it('forbids non-admins from broadcasting', async () => {
-    const client = connect(tokens.signAccessToken({ sub: 'u2', role: 'USER' }));
+    const client = connect(tokens.signAccessToken({ sub: 'u2', roles: ['CITIZEN'] }));
     await connected(client);
     const result = await client
       .timeout(2000)
@@ -84,7 +84,7 @@ describe('Socket.IO authentication and authorization', () => {
   });
 
   it('lets admins broadcast to everyone', async () => {
-    const listener = connect(tokens.signAccessToken({ sub: 'u3', role: 'USER' }));
+    const listener = connect(tokens.signAccessToken({ sub: 'u3', roles: ['CITIZEN'] }));
     await connected(listener);
     const received = new Promise<NotificationPayload>((resolve) => {
       listener.on('notification:new', (n) => {
@@ -92,7 +92,7 @@ describe('Socket.IO authentication and authorization', () => {
       });
     });
 
-    const admin = connect(tokens.signAccessToken({ sub: 'a1', role: 'ADMIN' }));
+    const admin = connect(tokens.signAccessToken({ sub: 'a1', roles: ['ADMIN'] }));
     await connected(admin);
     const result = await admin.timeout(2000).emitWithAck('notification:broadcast', {
       level: 'warning',
@@ -104,7 +104,7 @@ describe('Socket.IO authentication and authorization', () => {
   });
 
   it('disconnects sockets when their access token expires', async () => {
-    const shortLived = jwt.sign({ role: 'USER' }, container.config.jwt.accessSecret, {
+    const shortLived = jwt.sign({ roles: ['CITIZEN'] }, container.config.jwt.accessSecret, {
       subject: 'u4',
       issuer: container.config.jwt.issuer,
       audience: container.config.jwt.audience,

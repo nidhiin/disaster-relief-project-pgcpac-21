@@ -44,10 +44,10 @@ describe('Auth + users (MySQL integration)', () => {
     expect(res.body.data.checks.database).toBe('up');
   });
 
-  it('registers a USER (never ADMIN) and stores only hashes', async () => {
+  it('registers a CITIZEN (never ADMIN) and stores only hashes', async () => {
     const res = await request(app).post('/api/v1/auth/register').send(user);
     expect(res.status).toBe(201);
-    expect(res.body.data.user.role).toBe('USER');
+    expect(res.body.data.user.roles).toEqual(['CITIZEN']);
 
     const row = await prisma.user.findUniqueOrThrow({ where: { email: user.email } });
     expect(row.passwordHash).not.toContain(user.password);
@@ -135,7 +135,7 @@ describe('Auth + users (MySQL integration)', () => {
 
   it('blocks disabled accounts', async () => {
     await request(app).post('/api/v1/auth/register').send(user);
-    await prisma.user.update({ where: { email: user.email }, data: { isActive: false } });
+    await prisma.user.update({ where: { email: user.email }, data: { status: 'INACTIVE' } });
     const res = await request(app)
       .post('/api/v1/auth/login')
       .send({ email: user.email, password: user.password });
@@ -149,7 +149,12 @@ describe('Auth + users (MySQL integration)', () => {
         .post('/api/v1/auth/register')
         .send({ ...user, email: `user${i}@example.com` });
     }
-    await prisma.user.update({ where: { email: 'user0@example.com' }, data: { role: 'ADMIN' } });
+    await prisma.userRole.create({
+      data: {
+        user: { connect: { email: 'user0@example.com' } },
+        role: { connect: { name: 'ADMIN' } },
+      },
+    });
     const login = await request(app)
       .post('/api/v1/auth/login')
       .send({ email: 'user0@example.com', password: user.password });
