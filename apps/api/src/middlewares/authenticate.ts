@@ -4,7 +4,7 @@ import { UnauthorizedError } from '../errors';
 
 /**
  * Requires a valid `Authorization: Bearer <access token>` header and sets
- * `req.auth = { userId, role }`. Stateless: no database lookup.
+ * `req.auth = { userId, roles }`. Stateless: no database lookup.
  */
 export function authenticate(tokens: TokenService): RequestHandler {
   return (req, _res, next) => {
@@ -15,7 +15,7 @@ export function authenticate(tokens: TokenService): RequestHandler {
       return;
     }
     const claims = tokens.verifyAccessToken(token);
-    req.auth = { userId: claims.sub, role: claims.role };
+    req.auth = { userId: claims.sub, roles: claims.roles };
     next();
   };
 }

@@ -11,8 +11,8 @@ React 19 + Vite + React Router + Tailwind CSS v4 + shadcn/ui.
 | `src/components` | App-specific shared components (sidebar, header, form fields) |
 | `src/layouts`    | Page shells (`PublicLayout`, `AppLayout`)                     |
 | `src/routes`     | `router.tsx`, `guards.tsx`, `paths.ts`                        |
-| `src/services`   | HTTP client, API modules, socket factory, token store         |
-| `src/contexts`   | `AuthProvider`, `SocketProvider`                              |
+| `src/services`   | HTTP client, API modules, token store                         |
+| `src/contexts`   | `AuthProvider`                                                |
 | `src/hooks`      | Reusable hooks                                                |
 | `src/config`     | Env validation, constants, navigation                         |
 
@@ -129,26 +129,6 @@ Styling uses Tailwind utility classes and theme tokens (`bg-primary`, `text-mute
 ## Environment variables
 
 Only `VITE_*` variables reach the browser, and everything in the bundle is **public**. They are validated in `src/config/env.ts`; an invalid value shows a setup screen instead of a broken app. Add new ones to the schema, `.env.example` and `turbo.json` (`build.env` already includes `VITE_*`).
-
-## Real-time
-
-`SocketProvider` opens one authenticated connection after login. Use it anywhere:
-
-```tsx
-const { socket, status } = useSocket();
-useEffect(() => {
-  if (!socket) return;
-  const handler = (n: NotificationPayload) => {
-    /* … */
-  };
-  socket.on('notification:new', handler);
-  return () => {
-    socket.off('notification:new', handler);
-  };
-}, [socket]);
-```
-
-Event names and payloads are typed by `@repo/shared` (`sockets/events.ts`).
 
 ## Accessibility checklist
 

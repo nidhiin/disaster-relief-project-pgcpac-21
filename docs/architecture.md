@@ -4,16 +4,16 @@
 
 ```text
 ┌──────────────────────────── Browser ────────────────────────────┐
-│  apps/web (React + Vite)                                          │
-│  pages → features → services (Axios, Socket.IO client)            │
-│        uses @repo/ui · @repo/validation · @repo/shared            │
-└───────────────┬───────────────────────────────┬───────────────────┘
-                │ REST /api/v1 (JSON)           │ WebSocket (Socket.IO)
-┌───────────────▼───────────────────────────────▼───────────────────┐
-│  apps/api (Express 5 + Socket.IO)                                  │
-│  middleware → routes → controllers → services → repositories      │
-│        uses @repo/validation · @repo/shared · @repo/database      │
-└───────────────────────────────┬───────────────────────────────────┘
+│  apps/web (React + Vite)                                         │
+│  pages → features → services (Axios)                             │
+│        uses @repo/ui · @repo/validation · @repo/shared           │
+└────────────────────────────────┬─────────────────────────────────┘
+                                 │ REST /api/v1 (JSON)
+┌────────────────────────────────▼─────────────────────────────────┐
+│  apps/api (Express 5)                                            │
+│  middleware → routes → controllers → services → repositories     │
+│        uses @repo/validation · @repo/shared · @repo/database     │
+└────────────────────────────────┬─────────────────────────────────┘
                                 │ Prisma Client (MariaDB driver adapter)
                         ┌───────▼───────┐
                         │   MySQL 8.4   │
@@ -62,8 +62,8 @@ Feature modules (`apps/api/src/modules/<feature>`) keep routes, controller, serv
 ```text
 src/
   config/      env validation, app constants, navigation
-  contexts/    AuthProvider (session state), SocketProvider (one connection), ThemeProvider
-  services/    Axios client with token refresh, API modules, socket factory
+  contexts/    AuthProvider (session state), ThemeProvider
+  services/    Axios client with token refresh, API modules
   routes/      router, guards (ProtectedRoute / GuestRoute), paths
   layouts/     PublicLayout (navbar) and AppLayout (sidebar + header)
   pages/       generic pages (landing, dashboard, profile, admin users, 404)
@@ -86,4 +86,4 @@ Reusable, app-agnostic UI lives in `@repo/ui` (shadcn/ui components and small co
 | Factory functions instead of classes/DI   | Explicit wiring, easy test doubles, no framework.                                              |
 | Prisma 7 with MariaDB driver adapter      | Prisma 7's Rust-free client; pure JS driver works on every OS.                                 |
 | shadcn/ui in `@repo/ui`                   | Components are source code you own, accessible (Radix) and themeable (CSS variables).          |
-| Single API instance, no Redis             | Simplicity. Rate limits and Socket.IO are in-memory; see deployment guide to scale out.        |
+| Single API instance, no Redis             | Simplicity. Rate limits are in-memory; see deployment guide to scale out.                      |

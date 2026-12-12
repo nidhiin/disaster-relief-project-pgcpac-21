@@ -6,15 +6,14 @@ All internal packages use the `@repo/*` namespace and export TypeScript source (
 
 Safe in **browsers and Node.js** (no Node APIs, no secrets).
 
-| Export                                                          | Purpose                                         |
-| --------------------------------------------------------------- | ----------------------------------------------- |
-| `ROLES`, `Role`, `isRole`                                       | Role definitions (match the Prisma `Role` enum) |
-| `ApiSuccess`, `ApiError`, `ApiPaginated`, `ERROR_CODES`         | Response envelopes and error codes              |
-| `UserDto`, `AuthResponseDto`, `ExampleItemDto`, `HealthDto`     | Public data shapes (DTOs)                       |
-| `PaginationMeta`, `buildPaginationMeta`, `toSkipTake`           | Pagination contract + helpers                   |
-| `ServerToClientEvents`, `ClientToServerEvents`, `SOCKET_ERRORS` | Typed Socket.IO contracts                       |
-| `API_PREFIX`, `PAGINATION`, `PASSWORD_RULES`, `CSRF_HEADER`     | Constants                                       |
-| `isApiError`, `getInitials`, `assertNever`                      | Utilities                                       |
+| Export                                                      | Purpose                                         |
+| ----------------------------------------------------------- | ----------------------------------------------- |
+| `ROLES`, `Role`, `isRole`                                   | Role definitions (match the Prisma `Role` enum) |
+| `ApiSuccess`, `ApiError`, `ApiPaginated`, `ERROR_CODES`     | Response envelopes and error codes              |
+| `UserDto`, `AuthResponseDto`, `ExampleItemDto`, `HealthDto` | Public data shapes (DTOs)                       |
+| `PaginationMeta`, `buildPaginationMeta`, `toSkipTake`       | Pagination contract + helpers                   |
+| `API_PREFIX`, `PAGINATION`, `PASSWORD_RULES`, `CSRF_HEADER` | Constants                                       |
+| `isApiError`, `getInitials`, `assertNever`                  | Utilities                                       |
 
 **DTOs are the API contract.** They are written by hand and never re-export Prisma models, so database changes cannot silently change the API.
 

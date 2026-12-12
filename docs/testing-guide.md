@@ -5,7 +5,6 @@
 | Vitest                | Test runner for every workspace                             |
 | React Testing Library | Components, forms and route guards (`jsdom`)                |
 | Supertest             | HTTP tests against the Express app (no network port needed) |
-| socket.io-client      | Real Socket.IO connections in tests                         |
 
 ## Commands
 

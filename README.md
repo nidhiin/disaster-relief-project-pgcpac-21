@@ -2,16 +2,15 @@
 
 A reusable, production-oriented **full-stack TypeScript monorepo**. It is a starting point, not an application: it contains no business logic, only the foundations every app needs, plus small demos you can delete.
 
-| Layer     | Technology                                                                                           |
-| --------- | ---------------------------------------------------------------------------------------------------- |
-| Monorepo  | Turborepo, npm workspaces, strict TypeScript, ESLint, Prettier                                       |
-| Web       | React 19, Vite, React Router, Tailwind CSS v4, **shadcn/ui** (60 components), Axios, react-hook-form |
-| Demos     | Leaflet + OpenStreetMap, Recharts, Socket.IO client                                                  |
-| API       | Node.js 24, Express 5, Zod, Helmet, CORS, rate limiting, pino logging, OpenAPI + Swagger UI          |
-| Auth      | JWT access tokens (memory) + rotating refresh tokens (HttpOnly cookie), bcrypt, RBAC                 |
-| Database  | MySQL 8.4, Prisma ORM 7 (migrations + seed)                                                          |
-| Real-time | Socket.IO with JWT auth and shared typed events                                                      |
-| Quality   | Vitest, React Testing Library, Supertest, GitHub Actions, Dependabot                                 |
+| Layer    | Technology                                                                                           |
+| -------- | ---------------------------------------------------------------------------------------------------- |
+| Monorepo | Turborepo, npm workspaces, strict TypeScript, ESLint, Prettier                                       |
+| Web      | React 19, Vite, React Router, Tailwind CSS v4, **shadcn/ui** (60 components), Axios, react-hook-form |
+| Demos    | Leaflet + OpenStreetMap, Recharts                                                                    |
+| API      | Node.js 24, Express 5, Zod, Helmet, CORS, rate limiting, pino logging, OpenAPI + Swagger UI          |
+| Auth     | JWT access tokens (memory) + rotating refresh tokens (HttpOnly cookie), bcrypt, RBAC                 |
+| Database | MySQL 8.4, Prisma ORM 7 (migrations + seed)                                                          |
+| Quality  | Vitest, React Testing Library, Supertest, GitHub Actions, Dependabot                                 |
 
 ## Quick start
 
@@ -48,9 +47,9 @@ Both flows use MySQL's default TCP port, `3306`.
 ```text
 apps/
   web/                 React + Vite single-page app
-  api/                 Express REST API + Socket.IO server
+  api/                 Express REST API
 packages/
-  shared/              Browser/server-safe types, API contracts, constants, socket events
+  shared/              Browser/server-safe types, API contracts, constants
   validation/          Zod schemas used by BOTH web and API
   database/            Prisma schema, migrations, seed, client (server-only)
   ui/                  shadcn/ui component library (Tailwind v4 + Radix)

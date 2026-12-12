@@ -23,7 +23,6 @@ docker build -f apps/api/Dockerfile -t my-app-api .
 # Web (nginx); VITE_* values are baked in at build time
 docker build -f apps/web/Dockerfile \
   --build-arg VITE_API_BASE_URL=https://api.example.com/api/v1 \
-  --build-arg VITE_SOCKET_URL=https://api.example.com \
   -t my-app-web .
 ```
 
@@ -63,14 +62,12 @@ DATABASE_URL='mysql://…' npm run db:deploy
 
 ## Reverse proxy notes
 
-Socket.IO needs WebSocket upgrades. Example nginx location for the API:
+Example nginx location for the API:
 
 ```nginx
 location / {
   proxy_pass http://api:3000;
   proxy_http_version 1.1;
-  proxy_set_header Upgrade $http_upgrade;
-  proxy_set_header Connection "upgrade";
   proxy_set_header Host $host;
   proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
   proxy_set_header X-Forwarded-Proto $scheme;
@@ -82,5 +79,4 @@ location / {
 The template intentionally runs as a **single instance** (no Redis). To run several instances you will need:
 
 1. a shared rate-limit store for `express-rate-limit`,
-2. a Socket.IO adapter (e.g. `@socket.io/redis-adapter`) and sticky sessions,
-3. nothing else: sessions are already in MySQL and access tokens are stateless.
+2. nothing else: sessions are already in MySQL and access tokens are stateless.

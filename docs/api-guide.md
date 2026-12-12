@@ -8,7 +8,7 @@ Base URL: `http://localhost:3000/api/v1` · Interactive docs: **http://localhost
 | ------ | ---------------- | ---------------------------- | --------------------------------------------- |
 | GET    | `/health`        | none                         | Liveness (process is up)                      |
 | GET    | `/ready`         | none                         | Readiness (database reachable) · 200 / 503    |
-| POST   | `/auth/register` | none (rate limited)          | Create a USER account and start a session     |
+| POST   | `/auth/register` | none (rate limited)          | Create a CITIZEN account and start a session  |
 | POST   | `/auth/login`    | none (rate limited)          | Log in                                        |
 | POST   | `/auth/refresh`  | refresh cookie + CSRF header | Rotate refresh token, new access token        |
 | POST   | `/auth/logout`   | refresh cookie + CSRF header | Revoke session, clear cookie (204)            |

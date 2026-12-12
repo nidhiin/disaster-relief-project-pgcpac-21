@@ -7,7 +7,6 @@
 import bcrypt from 'bcryptjs';
 import { createDatabaseClient } from '../src/client';
 import { loadEnvFiles } from '../src/env';
-import { Role } from '../src/generated/prisma/client';
 
 loadEnvFiles();
 
@@ -22,6 +21,14 @@ async function main(): Promise<void> {
 
   const prisma = createDatabaseClient({ url });
   try {
+    // Roles are inserted by a migration; fail early with a clear message if they are missing.
+    const roleRows = await prisma.role.findMany();
+    const roleId = (name: string) => {
+      const row = roleRows.find((r) => r.name === name);
+      if (!row) throw new Error(`Role ${name} is missing. Run \`npm run db:migrate\` first.`);
+      return row.id;
+    };
+
     const adminEmail = process.env['SEED_ADMIN_EMAIL']?.trim().toLowerCase();
     const adminPassword = process.env['SEED_ADMIN_PASSWORD'];
     const adminName = process.env['SEED_ADMIN_NAME']?.trim() || 'Administrator';
@@ -36,7 +43,7 @@ async function main(): Promise<void> {
             name: adminName,
             email: adminEmail,
             passwordHash: await bcrypt.hash(adminPassword, BCRYPT_ROUNDS),
-            role: Role.ADMIN,
+            userRoles: { create: [{ roleId: roleId('ADMIN') }] },
           },
         });
         console.info(`✓ Created admin ${adminEmail}`);
@@ -54,9 +61,17 @@ async function main(): Promise<void> {
           name: `Demo User ${i + 1}`,
           email: `demo.user${i + 1}@example.com`,
           passwordHash,
-          role: Role.USER,
         })),
         skipDuplicates: true, // never touches existing rows
+      });
+      // Give every demo user the CITIZEN role (skipDuplicates keeps this idempotent).
+      const demoUsers = await prisma.user.findMany({
+        where: { email: { startsWith: 'demo.user', endsWith: '@example.com' } },
+        select: { id: true },
+      });
+      await prisma.userRole.createMany({
+        data: demoUsers.map((u) => ({ userId: u.id, roleId: roleId('CITIZEN') })),
+        skipDuplicates: true,
       });
       console.info(`✓ Demo users ready (${created} new).`);
     } else {

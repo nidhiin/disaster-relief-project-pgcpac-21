@@ -1,0 +1,57 @@
+# Render Blueprint: deploys the API as a free Docker web service.
+# Dashboard: New + > Blueprint > pick this repo. See docs/free-deployment.md.
+#
+# Database migrations run automatically every time the container starts
+# (apps/api/scripts/docker-entrypoint.sh).
+#
+# The web app lives on Vercel (vercel.json). Vercel forwards /api/* to this
+# service, so the browser only ever talks to ONE site and the login cookie
+# works without third-party cookie problems.
+services:
+  - type: web
+    name: disaster-relief-api
+    runtime: docker
+    plan: free
+    region: singapore # closest free region to India
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Vercel -> Render: one proxy in front of the API, plus Render's own load balancer.
+      - key: TRUST_PROXY
+        value: '2'
+      # The browser sees the Vercel domain only, so a lax cookie is correct.
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: LOG_LEVEL
+        value: info
+      - key: API_DOCS_ENABLED
+        value: 'false'
+      # Free databases allow few connections; keep the app well below them.
+      - key: BCRYPT_ROUNDS
+        value: '10'
+      - key: JWT_ISSUER
+        value: disaster-relief-api
+      - key: JWT_AUDIENCE
+        value: disaster-relief-web
+      # Random secrets generated once by Render (never committed).
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # Set these two in the Render dashboard (they depend on your accounts):
+      #   DATABASE_URL  mysql://USER:PASSWORD@HOST:PORT/DB?sslaccept=strict
+      #   CORS_ORIGIN   https://<your-project>.vercel.app
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      # First administrator, created on boot only if this email does not exist yet.
+      # Set the password in the dashboard, then delete both variables after the first login.
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false

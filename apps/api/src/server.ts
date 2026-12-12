@@ -1,10 +1,10 @@
 import { createServer } from 'node:http';
 import { createDatabaseClient, loadEnvFiles } from '@repo/database';
 import { createApp } from './app';
+import { bootstrapAdmin } from './bootstrap-admin';
 import { EnvValidationError, loadConfig } from './config/env';
 import { createLogger } from './config/logger';
 import { createContainer } from './container';
-import { createSocketServer } from './sockets';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
@@ -38,9 +38,14 @@ async function main(): Promise<void> {
   }
 
   const container = createContainer({ config, logger, prisma });
+  try {
+    await bootstrapAdmin({ prisma, passwords: container.passwords, logger });
+  } catch (error) {
+    // Never block startup: a missing role row, for example, should not take the API down.
+    logger.error({ err: error }, 'Admin bootstrap failed');
+  }
   const app = createApp(container);
   const httpServer = createServer(app);
-  const io = createSocketServer(httpServer, container);
 
   httpServer.listen(config.port, config.host, () => {
     logger.info(`API listening on http://${config.host}:${config.port}/api/v1`);
@@ -48,7 +53,7 @@ async function main(): Promise<void> {
       logger.info(`API docs at http://${config.host}:${config.port}/api/docs`);
   });
 
-  // Graceful shutdown: stop accepting connections, close sockets, then the DB pool.
+  // Graceful shutdown: stop accepting connections, then close the DB pool.
   let shuttingDown = false;
   const shutdown = (signal: string) => {
     if (shuttingDown) return;
@@ -61,8 +66,7 @@ async function main(): Promise<void> {
     }, SHUTDOWN_TIMEOUT_MS);
     forceExit.unref();
 
-    // io.close() disconnects all sockets AND closes the underlying HTTP server.
-    void io.close(async (error) => {
+    httpServer.close(async (error) => {
       if (error) logger.error({ err: error }, 'Error closing server');
       await prisma.$disconnect();
       logger.info('Shutdown complete');

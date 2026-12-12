@@ -21,7 +21,7 @@ The Prisma CLI, the seed script, the API and the integration tests all call `loa
 
 ## Models
 
-- **User**: `id`, `name`, `email` (unique), `passwordHash`, `role` (`ADMIN` | `USER`), `isActive`, `createdAt`, `updatedAt`. Indexed by role and creation date.
+- **Disaster relief schema**: 14 application tables (`users`, `roles`, `user_roles`, `disasters`, `affected_areas`, `relief_camps`, `resources`, `camp_inventory`, `resource_distributions`, `resource_movements`, `sos_requests`, `sos_status_history`, `volunteer_profiles`, `volunteer_assignments`) plus `sessions` for refresh tokens. See the header of `packages/database/prisma/schema.prisma` for the conventions. Roles are rows in `roles` (inserted by the `seed_roles` migration) linked through `user_roles`; a user can hold several. `users.status` is `ACTIVE` or `INACTIVE`. Extra CHECK constraints (stock never negative, occupancy within capacity, coordinate ranges) are written in the `init` migration SQL because Prisma cannot express them.
 - **Session**: one row per refresh token: `tokenHash` (unique SHA-256), `familyId` (rotation chain), `expiresAt`, `revokedAt`, `revokeReason`, `replacedById`, `userAgent`, `ipAddress`, `lastUsedAt`. Cascades when the user is deleted. See [authentication.md](authentication.md).
 
 Tables and columns use `snake_case` in MySQL (`@@map`, `@map`) and `camelCase` in TypeScript.

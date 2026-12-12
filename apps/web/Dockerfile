@@ -3,7 +3,6 @@
 # Build from the REPOSITORY ROOT. VITE_* values are baked in at build time:
 #   docker build -f apps/web/Dockerfile \
 #     --build-arg VITE_API_BASE_URL=https://api.example.com/api/v1 \
-#     --build-arg VITE_SOCKET_URL=https://api.example.com \
 #     -t app-web .
 
 ARG NODE_VERSION=24-alpine
@@ -17,9 +16,7 @@ RUN npx --yes turbo@^2 prune web --docker
 
 FROM base AS builder
 ARG VITE_API_BASE_URL=http://localhost:3000/api/v1
-ARG VITE_SOCKET_URL=http://localhost:3000
-ENV VITE_API_BASE_URL=${VITE_API_BASE_URL} \
-    VITE_SOCKET_URL=${VITE_SOCKET_URL}
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 COPY --from=pruner /app/out/json/ .
 RUN npm ci
 COPY --from=pruner /app/out/full/ .

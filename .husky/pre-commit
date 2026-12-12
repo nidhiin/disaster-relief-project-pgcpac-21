@@ -1,0 +1,2 @@
+# Lint and format only the files being committed (see lint-staged.config.mjs).
+npx --no-install lint-staged

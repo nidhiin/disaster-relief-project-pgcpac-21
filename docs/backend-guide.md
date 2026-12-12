@@ -15,12 +15,11 @@ src/
     health/     liveness + readiness
     examples/   demo module (no database)
   routes/       index.ts mounts every module under /api/v1
-  sockets/      Socket.IO server, auth middleware, handlers
   docs/         OpenAPI document
   utils/        api-response, crypto, password, duration
   container.ts  composition root (wires repositories → services)
   app.ts        builds the Express app (no listen, so tests can use it)
-  server.ts     loads env, connects DB, starts HTTP + Socket.IO, graceful shutdown
+  server.ts     loads env, connects DB, starts HTTP, graceful shutdown
 ```
 
 ## The layers
@@ -123,22 +122,6 @@ Use the injected `logger` (pino): `logger.info({ userId }, 'Project created')`. 
 
 All env variables are validated by `src/config/env.ts` at startup; the server prints every problem and exits if something is wrong. To add a variable: extend the schema, map it into `AppConfig`, add it to `apps/api/.env.example` and, if needed, to `globalPassThroughEnv` in `turbo.json`.
 
-## Real-time (Socket.IO)
-
-- The server is created in `src/sockets/index.ts` on the same port as the API.
-- `socketAuth` verifies the access token from `handshake.auth.token`. Errors: `unauthorized` or `token_expired` (the client refreshes and reconnects). When the token expires during a connection the server emits `auth:expired` and disconnects.
-- Each socket joins `user:<id>` and `role:<ROLE>` rooms. Target users with `io.to(rooms.user(id)).emit(...)`.
-- Protected events check `socket.data.role` **on the server** (see `notification:broadcast`).
-
-### Extending real-time
-
-1. Add the event signatures to `ServerToClientEvents` / `ClientToServerEvents` in `packages/shared/src/sockets/events.ts`.
-2. Create `src/sockets/handlers/<feature>.handlers.ts` (copy `demo.handlers.ts`): validate payloads with Zod, check permissions, reply with an ack.
-3. Register it in `src/sockets/index.ts`.
-4. To push events from REST code (e.g. after creating a record), pass the `io` instance into the service that needs it, or create a small `notifications` service that wraps `io.to(room).emit(...)`.
-
-Scaling to several API instances requires a Socket.IO adapter (e.g. Redis) and a shared rate-limit store. They are intentionally not included; see [deployment-guide.md](deployment-guide.md).
-
 ## Lifecycle
 
-`server.ts` connects to MySQL before listening (fails fast with a helpful message), and on `SIGINT`/`SIGTERM` closes Socket.IO and the HTTP server, then disconnects Prisma, with a 10 s safety timeout. `/api/v1/health` (liveness) never touches the database; `/api/v1/ready` (readiness) does.
+`server.ts` connects to MySQL before listening (fails fast with a helpful message), and on `SIGINT`/`SIGTERM` closes the HTTP server, then disconnects Prisma, with a 10 s safety timeout. `/api/v1/health` (liveness) never touches the database; `/api/v1/ready` (readiness) does.

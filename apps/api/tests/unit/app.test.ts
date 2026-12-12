@@ -93,7 +93,7 @@ describe('HTTP API (in-memory repositories)', () => {
     expect(list.status).toBe(403);
 
     // Promote and log in again → allowed.
-    [...users.users.values()][0]!.role = 'ADMIN';
+    [...users.users.values()][0]!.roles = ['ADMIN'];
     const login = await request(app)
       .post('/api/v1/auth/login')
       .send({ email: 'plain@example.com', password });
@@ -106,7 +106,7 @@ describe('HTTP API (in-memory repositories)', () => {
 
   it('validates query strings (400 instead of 500)', async () => {
     const { app, tokens } = setup();
-    const token = tokens.signAccessToken({ sub: 'x', role: 'USER' });
+    const token = tokens.signAccessToken({ sub: 'x', roles: ['CITIZEN'] });
     const res = await request(app)
       .get('/api/v1/examples?pageSize=5000')
       .set('Authorization', `Bearer ${token}`);
@@ -116,7 +116,7 @@ describe('HTTP API (in-memory repositories)', () => {
 
   it('serves paginated, filterable examples', async () => {
     const { app, tokens } = setup();
-    const token = tokens.signAccessToken({ sub: 'x', role: 'USER' });
+    const token = tokens.signAccessToken({ sub: 'x', roles: ['CITIZEN'] });
     const res = await request(app)
       .get('/api/v1/examples?category=beta&pageSize=5')
       .set('Authorization', `Bearer ${token}`);

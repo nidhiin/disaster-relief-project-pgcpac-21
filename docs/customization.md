@@ -37,7 +37,6 @@ The remaining examples are in the API and shared packages.
 1. Delete `apps/api/src/modules/examples/`.
 2. Remove the `/examples` line in `apps/api/src/routes/index.ts` and `exampleService` in `src/container.ts`.
 3. Remove `/examples` from `src/docs/openapi.ts`, the example tests in `tests/unit/app.test.ts`, and the "Examples" folder in Postman.
-4. Optional: delete `sockets/handlers/demo.handlers.ts` (and its registration) once you have real handlers.
 
 **Shared**
 

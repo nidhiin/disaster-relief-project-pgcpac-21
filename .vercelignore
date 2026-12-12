@@ -1,0 +1,14 @@
+# Never upload local environment files (they hold local secrets). Vercel's dashboard variables are used instead.
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+node_modules
+**/node_modules
+coverage
+**/coverage
+.turbo
+**/.turbo
+.git

@@ -23,7 +23,7 @@ See [docs/authentication.md](docs/authentication.md) for details.
   (`Secure` in production), scoped to `/api/v1/auth`.
 - Refresh-token rotation with reuse detection; tokens are stored only as SHA-256 hashes.
 - CSRF protection for cookie-authenticated endpoints (custom header + Origin check + SameSite).
-- Role-based access control enforced on the server (REST and Socket.IO).
+- Role-based access control enforced on the server (REST API).
 - Helmet security headers, strict CORS allow-list, request body size limit.
 - Rate limiting on login/registration (per IP and per IP + email).
 - Validation of every request and of all environment variables at startup.

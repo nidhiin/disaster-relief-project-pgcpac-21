@@ -40,14 +40,13 @@ describe('parseEnv', () => {
     expect(
       parseEnv({
         VITE_API_BASE_URL: 'http://localhost:3000/api/v1',
-        VITE_SOCKET_URL: 'http://localhost:3000',
       }).ok,
     ).toBe(true);
   });
 
-  it('lists every invalid variable', () => {
+  it('reports an invalid variable', () => {
     const result = parseEnv({ VITE_API_BASE_URL: 'not a url' });
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.issues).toHaveLength(2);
+    if (!result.ok) expect(result.issues).toHaveLength(1);
   });
 });

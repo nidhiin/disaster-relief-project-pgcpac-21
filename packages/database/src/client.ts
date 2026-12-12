@@ -22,7 +22,21 @@ export function parseDatabaseUrl(url: string) {
     user: decodeURIComponent(parsed.username),
     password: decodeURIComponent(parsed.password),
     database: parsed.pathname.replace(/^\//, ''),
+    ...sslOptions(parsed),
   };
+}
+
+/**
+ * Hosted databases (TiDB Cloud, Aiven, PlanetScale...) require TLS. Add
+ * `?sslaccept=strict` to DATABASE_URL to verify the server certificate
+ * (also understood by the Prisma CLI), or `?sslaccept=accept_invalid_certs`
+ * to encrypt without verifying. Without either, the connection is plain.
+ */
+function sslOptions(url: URL): { ssl?: true | { rejectUnauthorized: false } } {
+  const mode = url.searchParams.get('sslaccept');
+  if (mode === 'accept_invalid_certs') return { ssl: { rejectUnauthorized: false } };
+  if (mode === 'strict' || url.searchParams.get('ssl') === 'true') return { ssl: true };
+  return {};
 }
 
 /**

@@ -72,9 +72,6 @@ Stop the other process, or change `server.port` in `apps/web/vite.config.ts` / `
 **Map tiles do not load**
 You need internet access to reach `tile.openstreetmap.org`. Ad blockers sometimes block tile requests.
 
-**Real-time shows "Offline"**
-Check `VITE_SOCKET_URL` and that the API is running; the client reconnects automatically and refreshes expired tokens.
-
 ## Windows notes
 
 - Use PowerShell or Git Bash; all scripts are cross-platform Node.js scripts.

@@ -27,6 +27,7 @@ export function createTestContainer(options: { databaseUp?: boolean } = {}) {
     config,
     logger: pino({ level: 'silent' }),
     tokens,
+    passwords,
     authService: createAuthService({
       users: users.repo,
       sessions: sessions.repo,

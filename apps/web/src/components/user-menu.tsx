@@ -34,7 +34,7 @@ export function UserMenu() {
           <span className="truncate font-medium">{user.name}</span>
           <span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>
           <Badge variant="secondary" className="w-fit">
-            {user.role}
+            {user.roles.join(', ')}
           </Badge>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

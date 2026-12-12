@@ -30,6 +30,7 @@ export function createContainer({ config, logger, prisma }: AppDependencies) {
     config,
     logger,
     tokens,
+    passwords,
     authService: createAuthService({ users, sessions, tokens, passwords }),
     userService: createUserService({ users }),
     healthService: createHealthService({ checkDatabase: () => isDatabaseHealthy(prisma) }),

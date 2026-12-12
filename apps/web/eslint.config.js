@@ -8,7 +8,7 @@ export default [
     rules: {
       'react-refresh/only-export-components': [
         'error',
-        { allowExportNames: ['useAuth', 'useSocket', 'useTheme'] },
+        { allowExportNames: ['useAuth', 'useTheme'] },
       ],
     },
   },

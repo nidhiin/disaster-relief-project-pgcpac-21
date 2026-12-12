@@ -50,7 +50,7 @@ describe('AuthService', () => {
   describe('register', () => {
     it('creates a USER, hashes the password and stores only a token hash', async () => {
       const result = await service.register(input);
-      expect(result.user.role).toBe(ROLES.USER);
+      expect(result.user.roles).toEqual([ROLES.CITIZEN]);
       expect(result.user).not.toHaveProperty('passwordHash');
 
       const stored = [...users.users.values()][0]!;

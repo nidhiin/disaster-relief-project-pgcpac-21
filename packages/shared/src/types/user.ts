@@ -8,7 +8,8 @@ export interface UserDto {
   id: string;
   name: string;
   email: string;
-  role: Role;
+  roles: Role[];
+  /** True when the account status is ACTIVE. */
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -25,5 +26,5 @@ export interface AuthResponseDto {
 /** Claims carried by access tokens. */
 export interface AccessTokenClaims {
   sub: string;
-  role: Role;
+  roles: Role[];
 }

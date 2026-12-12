@@ -8,21 +8,22 @@ import { GuestRoute, ProtectedRoute } from '@/routes/guards';
 const auth = vi.hoisted(() => ({ current: {} as Partial<AuthContextValue> }));
 vi.mock('@/contexts/auth-context', () => ({ useAuth: () => auth.current }));
 
-function setAuth(status: AuthStatus, role?: Role) {
+function setAuth(status: AuthStatus, ...held: Role[]) {
   auth.current = {
     status,
-    user: role
-      ? {
-          id: '1',
-          name: 'Test',
-          email: 't@example.com',
-          role,
-          isActive: true,
-          createdAt: '',
-          updatedAt: '',
-        }
-      : null,
-    hasRole: (...roles: Role[]) => !!role && roles.includes(role),
+    user:
+      status === 'authenticated'
+        ? {
+            id: '1',
+            name: 'Test',
+            email: 't@example.com',
+            roles: held,
+            isActive: true,
+            createdAt: '',
+            updatedAt: '',
+          }
+        : null,
+    hasRole: (...roles: Role[]) => held.some((role) => roles.includes(role)),
   };
 }
 
@@ -66,13 +67,13 @@ describe('ProtectedRoute', () => {
   });
 
   it('renders the page for signed-in users', () => {
-    setAuth('authenticated', 'USER');
+    setAuth('authenticated', 'CITIZEN');
     renderAt('/dashboard');
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
   });
 
   it('blocks users without the required role', () => {
-    setAuth('authenticated', 'USER');
+    setAuth('authenticated', 'CITIZEN');
     renderAt('/admin');
     expect(screen.queryByText('Admin area')).not.toBeInTheDocument();
     expect(screen.getByText('Access denied')).toBeInTheDocument();
@@ -87,7 +88,7 @@ describe('ProtectedRoute', () => {
 
 describe('GuestRoute', () => {
   it('sends signed-in users to the dashboard', () => {
-    setAuth('authenticated', 'USER');
+    setAuth('authenticated', 'CITIZEN');
     renderAt('/register');
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
   });
@@ -99,7 +100,7 @@ describe('GuestRoute', () => {
   });
 
   it('ignores redirect targets outside the app', () => {
-    setAuth('authenticated', 'USER');
+    setAuth('authenticated', 'CITIZEN');
     renderAt({ pathname: '/register', state: { from: '//evil.example.com' } });
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
   });

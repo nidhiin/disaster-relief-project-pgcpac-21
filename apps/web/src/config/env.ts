@@ -8,7 +8,6 @@ const envSchema = z.object({
   VITE_API_BASE_URL: z.url({
     error: 'VITE_API_BASE_URL must be a URL, e.g. http://localhost:3000/api/v1',
   }),
-  VITE_SOCKET_URL: z.url({ error: 'VITE_SOCKET_URL must be a URL, e.g. http://localhost:3000' }),
 });
 
 export type WebEnv = z.infer<typeof envSchema>;
