@@ -3,10 +3,12 @@ import { Link, Outlet } from 'react-router';
 import { Button } from '@repo/ui/components/button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { APP_NAME } from '@/config/app';
+import { useAuth } from '@/contexts/auth-context';
 import { PATHS } from '@/routes/paths';
 
-/** Layout for public pages (the landing page). */
+/** Layout for public pages (landing, login, register). */
 export function PublicLayout() {
+  const { status } = useAuth();
   return (
     <div className="flex min-h-svh flex-col">
       <header className="border-b bg-background">
@@ -19,9 +21,20 @@ export function PublicLayout() {
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />
-            <Button asChild size="sm">
-              <Link to={PATHS.dashboard}>Open dashboard</Link>
-            </Button>
+            {status === 'authenticated' ? (
+              <Button asChild size="sm">
+                <Link to={PATHS.dashboard}>Open dashboard</Link>
+              </Button>
+            ) : (
+              <>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to={PATHS.login}>Log in</Link>
+                </Button>
+                <Button asChild size="sm">
+                  <Link to={PATHS.register}>Sign up</Link>
+                </Button>
+              </>
+            )}
           </div>
         </nav>
       </header>

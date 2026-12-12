@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPaginationMeta, getInitials, isApiError, toSkipTake } from '../src';
+import { buildPaginationMeta, getInitials, isApiError, isRole, toSkipTake } from '../src';
 
 describe('buildPaginationMeta', () => {
   it('computes page counts and navigation flags', () => {
@@ -32,6 +32,13 @@ describe('isApiError', () => {
     expect(isApiError({ success: false, error: { code: 'NOT_FOUND', message: 'x' } })).toBe(true);
     expect(isApiError({ success: true, data: {} })).toBe(false);
     expect(isApiError(null)).toBe(false);
+  });
+});
+
+describe('roles', () => {
+  it('validates role strings', () => {
+    expect(isRole('ADMIN')).toBe(true);
+    expect(isRole('SUPERUSER')).toBe(false);
   });
 });
 

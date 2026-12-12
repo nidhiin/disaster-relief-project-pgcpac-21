@@ -1,18 +1,73 @@
-import { API_PREFIX } from '@repo/shared';
-import { json, paginationParams, ref, success } from './openapi-helpers';
+import { ALL_ROLES, API_PREFIX } from '@repo/shared';
+import { bearer, errorResponse, json, paginationParams, ref, success } from './openapi-helpers';
+import { loginSchema, registerSchema, updateProfileSchema, z } from '@repo/shared';
 
-/** OpenAPI 3.1 document. */
+/**
+ * OpenAPI 3.1 document. Request body schemas are generated from the SAME Zod
+ * schemas used for validation, so the docs cannot drift from the code.
+ */
+const jsonSchema = (schema: z.ZodType) =>
+  z.toJSONSchema(schema, { io: 'input', target: 'openapi-3.0' });
+
+const csrfHeader = {
+  name: 'X-Requested-With',
+  in: 'header',
+  required: true,
+  description: 'CSRF protection: must be `XMLHttpRequest`.',
+  schema: { type: 'string', enum: ['XMLHttpRequest'] },
+};
+const authResponses = (status: string, description: string) => ({
+  [status]: {
+    description: `${description}. Sets the HttpOnly \`refresh_token\` cookie.`,
+    content: json(success(ref('AuthResponse'))),
+  },
+});
+
 export function createOpenApiDocument(serverUrl: string) {
   return {
     openapi: '3.1.0',
     info: {
       title: 'Full-Stack Template API',
       version: '1.0.0',
-      description: 'Generic REST API.',
+      description:
+        'Generic REST API. Authenticate with `POST /auth/login`, then click **Authorize** and paste the `accessToken`.',
     },
     servers: [{ url: `${serverUrl}${API_PREFIX}` }],
+    tags: [{ name: 'Health' }, { name: 'Auth' }, { name: 'Users' }, { name: 'Examples' }],
     components: {
+      securitySchemes: {
+        bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+        refreshCookie: { type: 'apiKey', in: 'cookie', name: 'refresh_token' },
+      },
       schemas: {
+        LoginRequest: jsonSchema(loginSchema),
+        RegisterRequest: jsonSchema(registerSchema),
+        UpdateProfileRequest: jsonSchema(updateProfileSchema),
+        User: {
+          type: 'object',
+          required: ['id', 'name', 'email', 'roles', 'isActive', 'createdAt', 'updatedAt'],
+          properties: {
+            id: { type: 'string' },
+            name: { type: 'string' },
+            email: { type: 'string', format: 'email' },
+            roles: {
+              type: 'array',
+              items: { type: 'string', enum: [...ALL_ROLES] },
+            },
+            isActive: { type: 'boolean' },
+            createdAt: { type: 'string', format: 'date-time' },
+            updatedAt: { type: 'string', format: 'date-time' },
+          },
+        },
+        AuthResponse: {
+          type: 'object',
+          required: ['user', 'accessToken', 'expiresIn'],
+          properties: {
+            user: ref('User'),
+            accessToken: { type: 'string' },
+            expiresIn: { type: 'integer', description: 'Access token lifetime in seconds' },
+          },
+        },
         ExampleItem: {
           type: 'object',
           properties: {
@@ -74,10 +129,152 @@ export function createOpenApiDocument(serverUrl: string) {
           responses: { '200': { description: 'Ready' }, '503': { description: 'Not ready' } },
         },
       },
+      '/auth/register': {
+        post: {
+          tags: ['Auth'],
+          summary: 'Create a USER account and start a session',
+          requestBody: { required: true, content: json(ref('RegisterRequest')) },
+          responses: {
+            ...authResponses('201', 'Account created'),
+            '400': errorResponse('Validation error'),
+            '409': errorResponse('Email already registered'),
+            '429': errorResponse('Rate limited'),
+          },
+        },
+      },
+      '/auth/login': {
+        post: {
+          tags: ['Auth'],
+          summary: 'Log in with email and password',
+          requestBody: { required: true, content: json(ref('LoginRequest')) },
+          responses: {
+            ...authResponses('200', 'Logged in'),
+            '401': errorResponse('Invalid credentials'),
+            '403': errorResponse('Account disabled'),
+            '429': errorResponse('Rate limited'),
+          },
+        },
+      },
+      '/auth/refresh': {
+        post: {
+          tags: ['Auth'],
+          summary: 'Rotate the refresh token and get a new access token',
+          security: [{ refreshCookie: [] }],
+          parameters: [csrfHeader],
+          responses: {
+            ...authResponses('200', 'New tokens issued'),
+            '401': errorResponse('Missing, invalid, expired or reused refresh token'),
+            '403': errorResponse('CSRF check failed or account disabled'),
+          },
+        },
+      },
+      '/auth/logout': {
+        post: {
+          tags: ['Auth'],
+          summary: 'Revoke the current session and clear the cookie',
+          security: [{ refreshCookie: [] }],
+          parameters: [csrfHeader],
+          responses: {
+            '204': { description: 'Logged out' },
+            '403': errorResponse('CSRF check failed'),
+          },
+        },
+      },
+      '/users/me': {
+        get: {
+          tags: ['Users'],
+          summary: 'Get the current user',
+          security: bearer,
+          responses: {
+            '200': { description: 'Current user', content: json(success(ref('User'))) },
+            '401': errorResponse('Not authenticated'),
+          },
+        },
+        patch: {
+          tags: ['Users'],
+          summary: 'Update the current user',
+          security: bearer,
+          requestBody: { required: true, content: json(ref('UpdateProfileRequest')) },
+          responses: {
+            '200': { description: 'Updated user', content: json(success(ref('User'))) },
+            '400': errorResponse('Validation error'),
+            '401': errorResponse('Not authenticated'),
+            '409': errorResponse('Email already in use'),
+          },
+        },
+      },
+      '/users': {
+        get: {
+          tags: ['Users'],
+          summary: 'List users (ADMIN only)',
+          security: bearer,
+          parameters: [
+            ...paginationParams,
+            { name: 'search', in: 'query', schema: { type: 'string' } },
+            {
+              name: 'role',
+              in: 'query',
+              schema: { type: 'string', enum: [...ALL_ROLES] },
+            },
+          ],
+          responses: {
+            '200': {
+              description: 'Paginated users',
+              content: json(
+                success(
+                  { type: 'array', items: ref('User') },
+                  {
+                    meta: { type: 'object', properties: { pagination: ref('PaginationMeta') } },
+                  },
+                ),
+              ),
+            },
+            '401': errorResponse('Not authenticated'),
+            '403': errorResponse('Not an administrator'),
+          },
+        },
+      },
+      '/users/{id}/roles': {
+        put: {
+          tags: ['Users'],
+          summary: 'Replace the roles of a user (ADMIN only)',
+          description:
+            "The new roles reach the user's access token the next time it is refreshed. An admin cannot remove their own ADMIN role.",
+          security: bearer,
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: {
+            required: true,
+            content: json({
+              type: 'object',
+              required: ['roles'],
+              properties: {
+                roles: {
+                  type: 'array',
+                  minItems: 1,
+                  uniqueItems: true,
+                  items: {
+                    type: 'string',
+                    enum: [...ALL_ROLES],
+                  },
+                },
+              },
+            }),
+          },
+          responses: {
+            '200': { description: 'Updated user', content: json(success(ref('User'))) },
+            '400': errorResponse('Validation error'),
+            '401': errorResponse('Not authenticated'),
+            '403': errorResponse('Not an administrator'),
+            '404': errorResponse('User not found'),
+            '409': errorResponse('Cannot remove your own admin role'),
+          },
+        },
+      },
       '/examples': {
         get: {
           tags: ['Examples'],
           summary: 'List fictional demo items',
+          security: bearer,
           parameters: [
             ...paginationParams,
             {
@@ -98,6 +295,7 @@ export function createOpenApiDocument(serverUrl: string) {
                 ),
               ),
             },
+            '401': errorResponse('Not authenticated'),
           },
         },
       },

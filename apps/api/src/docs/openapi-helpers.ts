@@ -29,3 +29,4 @@ export const paginationParams = [
     },
   },
 ];
+export const bearer = [{ bearerAuth: [] }];

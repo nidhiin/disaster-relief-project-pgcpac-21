@@ -1,8 +1,9 @@
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
-import { API_PREFIX, REQUEST_ID_HEADER } from '@repo/shared';
+import { API_PREFIX, CSRF_HEADER, REQUEST_ID_HEADER } from '@repo/shared';
 import type { Container } from './container';
 import { createOpenApiDocument } from './docs/openapi';
 import { errorHandler, notFound, requestId, requestLogger } from './middlewares';
@@ -25,12 +26,14 @@ export function createApp(container: Container): Express {
   app.use(
     cors({
       origin: config.corsOrigins,
-      allowedHeaders: ['Content-Type', REQUEST_ID_HEADER],
-      exposedHeaders: [REQUEST_ID_HEADER],
+      credentials: true, // allow the refresh-token cookie
+      allowedHeaders: ['Content-Type', 'Authorization', CSRF_HEADER, REQUEST_ID_HEADER],
+      exposedHeaders: [REQUEST_ID_HEADER, 'RateLimit', 'RateLimit-Policy', 'Retry-After'],
       maxAge: 600,
     }),
   );
   app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
 
   if (config.apiDocsEnabled) {
     const document = createOpenApiDocument(`http://${config.host}:${config.port}`);

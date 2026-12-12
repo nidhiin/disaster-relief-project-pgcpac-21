@@ -7,9 +7,13 @@ import type { AppConfig } from './env';
  */
 export const REDACT_PATHS = [
   'req.headers.authorization',
+  'req.headers.cookie',
+  'res.headers["set-cookie"]',
   '*.password',
+  '*.passwordHash',
   '*.token',
   '*.accessToken',
+  '*.refreshToken',
   '*.secret',
 ];
 

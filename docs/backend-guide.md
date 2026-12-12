@@ -1,0 +1,122 @@
+# Backend guide (`apps/api`)
+
+Express 5 + TypeScript, organised by feature.
+
+## Folder map
+
+```text
+src/
+  config/       env.ts (validated config), logger.ts, cookies.ts
+  errors/       AppError + subclasses (BadRequest, Unauthorized, Forbidden, NotFound, Conflict…)
+  middlewares/  requestId, requestLogger, validate, authenticate, authorize, csrf, rate-limit, errorHandler
+  modules/
+    auth/       routes, service, session.repository, token.service
+    users/      routes, service, repository
+    health/     liveness + readiness
+    examples/   demo module (no database)
+  routes/       index.ts mounts every module under /api/v1
+  docs/         OpenAPI document
+  utils/        api-response, crypto, password, duration
+  container.ts  composition root (wires repositories → services)
+  app.ts        builds the Express app (no listen, so tests can use it)
+  server.ts     loads env, connects DB, starts HTTP, graceful shutdown
+```
+
+## The layers
+
+```text
+Routes → Services → Repositories → Database
+```
+
+| Layer        | Job                                                                   | Must NOT                               |
+| ------------ | --------------------------------------------------------------------- | -------------------------------------- |
+| Routes       | Middleware, then a short handler: read `req`, call a service, respond | Touch Prisma or contain business rules |
+| Services     | Business rules; throw `AppError`s; return DTOs                        | Know about `req`/`res`                 |
+| Repositories | Prisma queries and the record types they return                       | Contain business rules                 |
+
+Services receive their dependencies as arguments (`createUserService({ users })`), so unit tests can pass in-memory fakes.
+
+## Create a new module (example: `projects`)
+
+1. **Schema** (`packages/database/prisma/schema.prisma`): add a model, then `npm run db:migrate -- --name add_projects`. See [database-guide.md](database-guide.md).
+2. **Contracts** (`packages/shared/src/types/project.ts`): `export interface ProjectDto { id: string; name: string; createdAt: string }` and export it from `types/index.ts`.
+3. **Validation** (`packages/shared/src/schemas/projects.ts`): `export const createProjectSchema = z.strictObject({ name: z.string().trim().min(1).max(100) })` and export it.
+4. **Module files** in `apps/api/src/modules/projects/`:
+
+   ```ts
+   // projects.repository.ts
+   export function createProjectRepository(prisma: PrismaClient) {
+     return {
+       create: (data: { name: string; ownerId: string }) => prisma.project.create({ data }),
+       listByOwner: (ownerId: string) => prisma.project.findMany({ where: { ownerId } }),
+     };
+   }
+   export type ProjectRepository = ReturnType<typeof createProjectRepository>;
+
+   // projects.service.ts
+   export function createProjectService({ projects }: { projects: ProjectRepository }) {
+     return {
+       async create(ownerId: string, input: CreateProjectInput): Promise<ProjectDto> {
+         return toProjectDto(await projects.create({ ...input, ownerId }));
+       },
+     };
+   }
+
+   // projects.routes.ts
+   export function createProjectRouter({ projectService, tokens }) {
+     const router = Router();
+     router.use(authenticate(tokens));
+     router.post(
+       '/',
+       validate({ body: createProjectSchema }),
+       async (req: Request<ParamsDictionary, unknown, CreateProjectInput>, res: Response) => {
+         sendSuccess(res, await projectService.create(req.auth!.userId, req.body), 201);
+       },
+     );
+     return router;
+   }
+   ```
+
+5. **Wire it**: create the repository and service in `src/container.ts`, mount the router in `src/routes/index.ts` (`router.use('/projects', createProjectRouter(...))`).
+6. **Document** it in `src/docs/openapi.ts` and add a request to the Postman collection.
+7. **Test** it: a service unit test with fakes and an integration test with Supertest.
+
+## Validation
+
+- **Bodies**: `validate({ body: schema })` parses `req.body` and replaces it with the typed result; invalid input → `400 VALIDATION_ERROR` with field `details`.
+- **Query strings**: parse in the route handler: `const query = listUsersQuerySchema.parse(req.query)`. A `ZodError` also becomes a 400. (Express 5 query typing makes this the cleanest typed option.)
+
+## Errors
+
+Throw, never `res.status(…).json(…)` by hand:
+
+```ts
+throw new NotFoundError('Project not found'); // 404 NOT_FOUND
+throw new ConflictError('Name already used'); // 409 CONFLICT
+throw new ForbiddenError(); // 403 FORBIDDEN
+```
+
+Express 5 forwards errors from `async` handlers automatically. The `errorHandler` also maps Zod errors, Prisma unique violations (`P2002` → 409) and malformed JSON. Unknown errors become `500 INTERNAL_ERROR` with the message hidden and the stack logged.
+
+## Responses
+
+```ts
+sendSuccess(res, dto); // { success: true, data }
+sendSuccess(res, dto, 201);
+sendPaginated(res, items, pagination); // { success: true, data: [...], meta: { pagination } }
+sendNoContent(res); // 204
+```
+
+Use `buildPaginationMeta` and `toSkipTake` from `@repo/shared` for pagination.
+
+## Logging
+
+Use the injected `logger` (pino): `logger.info({ userId }, 'Project created')`. Logs are pretty in development and JSON in production. Every line includes the request id (`X-Request-Id`). Authorization headers, cookies and fields named `password`, `token`, `accessToken`, `refreshToken`, `secret` are redacted. Never log request bodies of auth endpoints.
+
+## Configuration
+
+All env variables are validated by `src/config/env.ts` at startup; the server prints every problem and exits if something is wrong. To add a variable: extend the schema, map it into `AppConfig`, add it to `apps/api/.env.example` and, if needed, to `globalPassThroughEnv` in `turbo.json`.
+
+## Lifecycle
+
+`server.ts` connects to MySQL before listening (fails fast with a helpful message), and on `SIGINT`/`SIGTERM` closes the HTTP server, then disconnects Prisma, with a 10 s safety timeout. `/api/v1/health` (liveness) never touches the database; `/api/v1/ready` (readiness) does.

@@ -3,6 +3,7 @@ import { Separator } from '@repo/ui/components/separator';
 import { SidebarTrigger } from '@repo/ui/components/sidebar';
 import { NAV_GROUPS } from '@/config/navigation';
 import { ThemeToggle } from './theme-toggle';
+import { UserMenu } from './user-menu';
 
 /** Top navigation bar for authenticated pages. */
 export function SiteHeader() {
@@ -21,6 +22,7 @@ export function SiteHeader() {
       {section ? <span className="text-sm font-semibold">{section.title}</span> : null}
       <div className="ml-auto flex items-center gap-2">
         <ThemeToggle />
+        <UserMenu />
       </div>
     </header>
   );

@@ -1,5 +1,7 @@
 import { createServer } from 'node:http';
+import { createDatabaseClient, loadEnvFiles } from '@repo/database';
 import { createApp } from './app';
+import { bootstrapAdmin } from './bootstrap-admin';
 import { EnvValidationError, loadConfig } from './config/env';
 import { createLogger } from './config/logger';
 import { createContainer } from './container';
@@ -7,25 +9,41 @@ import { createContainer } from './container';
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
 async function main(): Promise<void> {
-  try {
-    process.loadEnvFile(); // apps/api/.env
-  } catch {
-    // No file: the environment provides the values.
-  }
+  // Same env loading as Prisma CLI and seed: apps/api/.env, then root .env.
+  loadEnvFiles();
 
   let config;
   try {
     config = loadConfig();
   } catch (error) {
     if (error instanceof EnvValidationError) {
-      console.error(`\n${error.message}\n\nFix apps/api/.env (see .env.example).\n`);
+      console.error(`\n${error.message}\n\nRun \`npm run setup\` or fix apps/api/.env.\n`);
       process.exit(1);
     }
     throw error;
   }
 
   const logger = createLogger(config);
-  const container = createContainer({ config, logger });
+  const prisma = createDatabaseClient({ url: config.databaseUrl });
+
+  try {
+    await prisma.$connect();
+    logger.info('Database connected');
+  } catch (error) {
+    logger.fatal(
+      { err: error },
+      'Could not connect to the database. Is MySQL running? (npm run db:up)',
+    );
+    process.exit(1);
+  }
+
+  const container = createContainer({ config, logger, prisma });
+  try {
+    await bootstrapAdmin({ prisma, passwords: container.passwords, logger });
+  } catch (error) {
+    // Never block startup: a missing role row, for example, should not take the API down.
+    logger.error({ err: error }, 'Admin bootstrap failed');
+  }
   const app = createApp(container);
   const httpServer = createServer(app);
 
@@ -35,7 +53,7 @@ async function main(): Promise<void> {
       logger.info(`API docs at http://${config.host}:${config.port}/api/docs`);
   });
 
-  // Graceful shutdown: stop accepting connections, then exit.
+  // Graceful shutdown: stop accepting connections, then close the DB pool.
   let shuttingDown = false;
   const shutdown = (signal: string) => {
     if (shuttingDown) return;
@@ -48,8 +66,9 @@ async function main(): Promise<void> {
     }, SHUTDOWN_TIMEOUT_MS);
     forceExit.unref();
 
-    httpServer.close((error) => {
+    httpServer.close(async (error) => {
       if (error) logger.error({ err: error }, 'Error closing server');
+      await prisma.$disconnect();
       logger.info('Shutdown complete');
       process.exit(error ? 1 : 0);
     });

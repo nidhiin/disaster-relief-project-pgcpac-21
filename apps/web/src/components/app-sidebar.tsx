@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router';
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -15,11 +16,18 @@ import {
 } from '@repo/ui/components/sidebar';
 import { APP_NAME } from '@/config/app';
 import { NAV_GROUPS } from '@/config/navigation';
+import { useAuth } from '@/contexts/auth-context';
 import { PATHS } from '@/routes/paths';
 
 export function AppSidebar() {
+  const { hasRole, user } = useAuth();
   const { isMobile, setOpenMobile } = useSidebar();
   const { pathname } = useLocation();
+
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !item.roles || hasRole(...item.roles)),
+  })).filter((group) => group.items.length > 0);
 
   return (
     <Sidebar collapsible="icon" variant="inset">
@@ -38,7 +46,7 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        {NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <SidebarGroup key={group.label}>
             <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
             <SidebarGroupContent>
@@ -58,6 +66,11 @@ export function AppSidebar() {
           </SidebarGroup>
         ))}
       </SidebarContent>
+      <SidebarFooter>
+        <p className="truncate px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+          Signed in as {user?.email}
+        </p>
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );
