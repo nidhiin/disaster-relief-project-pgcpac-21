@@ -17,6 +17,16 @@ services:
     dockerContext: .
     healthCheckPath: /api/v1/health
     autoDeploy: true
+    # Redeploy only when something the API uses changes (not web-only edits).
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/database/**
+        - packages/shared/**
+        - packages/validation/**
+        - package.json
+        - package-lock.json
+        - render.yaml
     envVars:
       - key: NODE_ENV
         value: production
