@@ -33,9 +33,11 @@ function ClickToPick({ onPick }: { onPick: (lat: number, lng: number) => void })
 function KeepMarkerInView({
   position,
   radiusKm,
+  center,
 }: {
   position: [number, number] | null;
   radiusKm: number | null;
+  center: [number, number] | undefined;
 }) {
   const map = useMap();
   // The map usually opens inside a dialog that is still animating, so measure it again.
@@ -47,6 +49,14 @@ function KeepMarkerInView({
       clearTimeout(timer);
     };
   }, [map]);
+  // With no pin yet, follow `center` (for a camp: the area chosen in the form).
+  const [centerLat, centerLng] = center ?? [];
+  const hasPosition = position !== null;
+  useEffect(() => {
+    if (!hasPosition && centerLat !== undefined && centerLng !== undefined) {
+      map.setView([centerLat, centerLng], 13);
+    }
+  }, [map, hasPosition, centerLat, centerLng]);
   // When the pin (or the whole circle) is outside the view, move or zoom the map to show it.
   useEffect(() => {
     if (!position) return;
@@ -125,7 +135,7 @@ export function LocationPicker({
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           <ClickToPick onPick={pick} />
-          <KeepMarkerInView position={position} radiusKm={validRadius} />
+          <KeepMarkerInView position={position} radiusKm={validRadius} center={center} />
           {position && validRadius ? (
             <Circle center={position} radius={validRadius * 1000} interactive={false} />
           ) : null}
