@@ -29,4 +29,5 @@ export interface ListUsersParams {
   skip: number;
   take: number;
   search?: string;
+  role?: Role;
 }

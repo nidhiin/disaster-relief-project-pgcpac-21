@@ -1,8 +1,10 @@
 import {
   buildPaginationMeta,
   ERROR_CODES,
+  ROLES,
   toSkipTake,
   type Paginated,
+  type Role,
   type UserDto,
 } from '@repo/shared';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../errors';
@@ -13,6 +15,7 @@ import type { ListUsersQuery, UpdateProfileInput } from './users.validators';
 export interface UserService {
   getProfile(userId: string): Promise<UserDto>;
   updateProfile(userId: string, input: UpdateProfileInput): Promise<UserDto>;
+  setRoles(actorId: string, targetId: string, roles: Role[]): Promise<UserDto>;
   listUsers(query: ListUsersQuery): Promise<Paginated<UserDto>>;
 }
 
@@ -45,10 +48,21 @@ export function createUserService(deps: { users: UserRepository }): UserService 
       return toUserDto(updated);
     },
 
-    async listUsers({ page, pageSize, search }) {
+    async setRoles(actorId, targetId, roles) {
+      const user = await users.findById(targetId);
+      if (!user) throw new NotFoundError('User not found');
+      // Don't let an admin lock themselves out.
+      if (actorId === targetId && !roles.includes(ROLES.ADMIN)) {
+        throw new ConflictError('You cannot remove your own admin role');
+      }
+      return toUserDto(await users.setRoles(targetId, roles));
+    },
+
+    async listUsers({ page, pageSize, search, role }) {
       const { items, total } = await users.list({
         ...toSkipTake(page, pageSize),
         ...(search ? { search } : {}),
+        ...(role ? { role } : {}),
       });
       return {
         items: items.map(toUserDto),

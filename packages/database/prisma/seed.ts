@@ -73,6 +73,17 @@ async function main(): Promise<void> {
         data: demoUsers.map((u) => ({ userId: u.id, roleId: roleId('CITIZEN') })),
         skipDuplicates: true,
       });
+      // A demo camp manager, so there is someone to assign camps to.
+      await prisma.user.upsert({
+        where: { email: 'manager@example.com' },
+        update: {},
+        create: {
+          name: 'Demo Camp Manager',
+          email: 'manager@example.com',
+          passwordHash,
+          userRoles: { create: [{ roleId: roleId('CAMP_MANAGER') }] },
+        },
+      });
       console.info(`✓ Demo users ready (${created} new).`);
     } else {
       console.info('• SEED_DEMO_PASSWORD not set: skipping demo users.');

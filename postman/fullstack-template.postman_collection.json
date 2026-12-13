@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Full-Stack Template API",
-    "description": "All REST endpoints. Select the \"Local development\" environment, run **Auth → Login** (or Register) first: the access token is saved automatically and the refresh-token cookie is kept by Postman's cookie jar.",
+    "description": "All REST endpoints. Select the \"Local development\" environment, run **Auth \u2192 Login** (or Register) first: the access token is saved automatically and the refresh-token cookie is kept by Postman's cookie jar.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -336,7 +336,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/users?page=1&pageSize=10&search=",
+              "raw": "{{baseUrl}}/users?page=1&pageSize=10&search=&role=",
               "host": ["{{baseUrl}}"],
               "path": ["users"],
               "query": [
@@ -352,10 +352,47 @@
                   "key": "search",
                   "value": "",
                   "disabled": true
+                },
+                {
+                  "key": "role",
+                  "value": "CAMP_MANAGER",
+                  "disabled": true
                 }
               ]
             },
             "description": "Returns 403 for non-admin users."
+          }
+        },
+        {
+          "name": "Set user roles (ADMIN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roles\": [\"CAMP_MANAGER\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/:id/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", ":id", "roles"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Replaces all roles of the user. Returns 409 if you remove your own ADMIN role."
           }
         }
       ]

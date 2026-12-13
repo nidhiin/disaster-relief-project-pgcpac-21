@@ -1,5 +1,7 @@
 import { SearchIcon, UsersIcon } from 'lucide-react';
-import { useDeferredValue } from 'react';
+import { useDeferredValue, useState } from 'react';
+import type { UserDto } from '@repo/shared';
+import { Button } from '@repo/ui/components/button';
 import { Badge } from '@repo/ui/components/badge';
 import { Card, CardContent } from '@repo/ui/components/card';
 import {
@@ -21,6 +23,7 @@ import {
 import { DataPagination } from '@repo/ui/composites/data-pagination';
 import { ErrorState } from '@repo/ui/composites/error-state';
 import { LoadingState } from '@repo/ui/composites/loading-state';
+import { EditRolesDialog } from '@/components/edit-roles-dialog';
 import { PageHeader } from '@/components/page-header';
 import { useAsync } from '@/hooks/use-async';
 import { parsePage, useQueryParams } from '@/hooks/use-query-params';
@@ -38,6 +41,7 @@ export function AdminUsersPage() {
   const page = parsePage(query.page);
   const search = query.search;
   const deferredSearch = useDeferredValue(search.trim());
+  const [editing, setEditing] = useState<UserDto | null>(null);
 
   const { data, error, isLoading, reload } = useAsync(
     (signal) =>
@@ -90,6 +94,7 @@ export function AdminUsersPage() {
                     <TableHead>Email</TableHead>
                     <TableHead>Roles</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
                     <TableHead className="pr-4 text-right">Joined</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -110,6 +115,17 @@ export function AdminUsersPage() {
                         ))}
                       </TableCell>
                       <TableCell>{u.isActive ? 'Active' : 'Disabled'}</TableCell>
+                      <TableCell>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setEditing(u);
+                          }}
+                        >
+                          Edit roles
+                        </Button>
+                      </TableCell>
                       <TableCell className="pr-4 text-right">
                         {dateFormat.format(new Date(u.createdAt))}
                       </TableCell>
@@ -135,6 +151,19 @@ export function AdminUsersPage() {
             />
           </div>
         </>
+      ) : null}
+
+      {editing ? (
+        <EditRolesDialog
+          user={editing}
+          onClose={() => {
+            setEditing(null);
+          }}
+          onSaved={() => {
+            setEditing(null);
+            reload();
+          }}
+        />
       ) : null}
     </>
   );

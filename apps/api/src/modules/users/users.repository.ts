@@ -1,5 +1,5 @@
 import type { PrismaClient, Prisma } from '@repo/database';
-import { isRole } from '@repo/shared';
+import { isRole, type Role } from '@repo/shared';
 import type { CreateUserData, ListUsersParams, UpdateUserData, UserRecord } from './users.types';
 
 /** All database access for users. Services depend on this interface, not on Prisma. */
@@ -8,6 +8,7 @@ export interface UserRepository {
   findByEmail(email: string): Promise<UserRecord | null>;
   create(data: CreateUserData): Promise<UserRecord>;
   update(id: string, data: UpdateUserData): Promise<UserRecord>;
+  setRoles(id: string, roles: Role[]): Promise<UserRecord>;
   list(params: ListUsersParams): Promise<{ items: UserRecord[]; total: number }>;
 }
 
@@ -46,10 +47,24 @@ export function createUserRepository(prisma: PrismaClient): UserRepository {
     async update(id, data) {
       return toRecord(await prisma.user.update({ where: { id }, data, include: withRoles }));
     },
-    async list({ skip, take, search }) {
-      const where = search
-        ? { OR: [{ name: { contains: search } }, { email: { contains: search } }] }
-        : {};
+    async setRoles(id, roles) {
+      // Delete the old roles and add the new ones together, so the user is never left with none.
+      await prisma.$transaction([
+        prisma.userRole.deleteMany({ where: { userId: id } }),
+        prisma.user.update({
+          where: { id },
+          data: { userRoles: { create: roles.map((name) => ({ role: { connect: { name } } })) } },
+        }),
+      ]);
+      return toRecord(await prisma.user.findUniqueOrThrow({ where: { id }, include: withRoles }));
+    },
+    async list({ skip, take, search, role }) {
+      const where = {
+        ...(search
+          ? { OR: [{ name: { contains: search } }, { email: { contains: search } }] }
+          : {}),
+        ...(role ? { userRoles: { some: { role: { name: role } } } } : {}),
+      };
       const [items, total] = await prisma.$transaction([
         prisma.user.findMany({
           where,

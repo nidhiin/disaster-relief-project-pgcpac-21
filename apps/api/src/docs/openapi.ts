@@ -1,4 +1,4 @@
-import { API_PREFIX, PAGINATION } from '@repo/shared';
+import { ALL_ROLES, API_PREFIX, PAGINATION } from '@repo/shared';
 import { loginSchema, registerSchema, updateProfileSchema, z } from '@repo/validation';
 
 /**
@@ -77,7 +77,7 @@ export function createOpenApiDocument(serverUrl: string) {
             email: { type: 'string', format: 'email' },
             roles: {
               type: 'array',
-              items: { type: 'string', enum: ['ADMIN', 'CAMP_MANAGER', 'VOLUNTEER', 'CITIZEN'] },
+              items: { type: 'string', enum: [...ALL_ROLES] },
             },
             isActive: { type: 'boolean' },
             createdAt: { type: 'string', format: 'date-time' },
@@ -236,6 +236,11 @@ export function createOpenApiDocument(serverUrl: string) {
           parameters: [
             ...paginationParams,
             { name: 'search', in: 'query', schema: { type: 'string' } },
+            {
+              name: 'role',
+              in: 'query',
+              schema: { type: 'string', enum: [...ALL_ROLES] },
+            },
           ],
           responses: {
             '200': {
@@ -251,6 +256,42 @@ export function createOpenApiDocument(serverUrl: string) {
             },
             '401': errorResponse('Not authenticated'),
             '403': errorResponse('Not an administrator'),
+          },
+        },
+      },
+      '/users/{id}/roles': {
+        put: {
+          tags: ['Users'],
+          summary: 'Replace the roles of a user (ADMIN only)',
+          description:
+            "The new roles reach the user's access token the next time it is refreshed. An admin cannot remove their own ADMIN role.",
+          security: bearer,
+          parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+          requestBody: {
+            required: true,
+            content: json({
+              type: 'object',
+              required: ['roles'],
+              properties: {
+                roles: {
+                  type: 'array',
+                  minItems: 1,
+                  uniqueItems: true,
+                  items: {
+                    type: 'string',
+                    enum: [...ALL_ROLES],
+                  },
+                },
+              },
+            }),
+          },
+          responses: {
+            '200': { description: 'Updated user', content: json(success(ref('User'))) },
+            '400': errorResponse('Validation error'),
+            '401': errorResponse('Not authenticated'),
+            '403': errorResponse('Not an administrator'),
+            '404': errorResponse('User not found'),
+            '409': errorResponse('Cannot remove your own admin role'),
           },
         },
       },

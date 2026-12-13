@@ -28,10 +28,16 @@ export function createInMemoryUserRepository(initial: UserRecord[] = []) {
       Object.assign(user, data, { updatedAt: new Date() });
       return user;
     },
-    async list({ skip, take, search }) {
-      const all = [...users.values()].filter(
-        (u) => !search || u.name.includes(search) || u.email.includes(search),
-      );
+    async setRoles(id, roles) {
+      const user = users.get(id);
+      if (!user) throw new Error('not found');
+      user.roles = roles;
+      return user;
+    },
+    async list({ skip, take, search, role }) {
+      const all = [...users.values()]
+        .filter((u) => !search || u.name.includes(search) || u.email.includes(search))
+        .filter((u) => !role || u.roles.includes(role));
       return { items: all.slice(skip, skip + take), total: all.length };
     },
   };

@@ -3,7 +3,11 @@ import type { Request, Response } from 'express';
 import { UnauthorizedError } from '../../errors';
 import { sendPaginated, sendSuccess } from '../../utils/api-response';
 import type { UserService } from './users.service';
-import { listUsersQuerySchema, type UpdateProfileInput } from './users.validators';
+import {
+  listUsersQuerySchema,
+  type SetRolesInput,
+  type UpdateProfileInput,
+} from './users.validators';
 
 function requireUserId(req: Request): string {
   if (!req.auth) throw new UnauthorizedError();
@@ -19,6 +23,11 @@ export function createUserController(userService: UserService) {
 
     async updateMe(req: Request<ParamsDictionary, unknown, UpdateProfileInput>, res: Response) {
       sendSuccess(res, await userService.updateProfile(requireUserId(req), req.body));
+    },
+
+    async setRoles(req: Request<{ id: string }, unknown, SetRolesInput>, res: Response) {
+      const user = await userService.setRoles(requireUserId(req), req.params.id, req.body.roles);
+      sendSuccess(res, user);
     },
 
     async list(req: Request, res: Response) {
