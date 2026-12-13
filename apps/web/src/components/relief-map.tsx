@@ -3,6 +3,7 @@ import L from 'leaflet';
 import { Fragment, useEffect } from 'react';
 import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import { Link } from 'react-router';
+import { MAP_COLORS, type MapKind } from '@/utils/map-colors';
 
 export interface MapCamp {
   id: string;
@@ -27,16 +28,16 @@ export interface MapArea {
 // Centre of India, used when there is nothing to show yet.
 const DEFAULT_CENTER: [number, number] = [22.5, 79];
 
-// Round pins from divIcon, so no image files are needed. Camps are green, areas are orange.
-const makePin = (kind: 'camp' | 'area', color: string) =>
+// Round pins from divIcon, so no image files are needed.
+const makePin = (kind: MapKind, color: string) =>
   L.divIcon({
     className: `relief-pin-${kind}`,
     html: `<div style="width:18px;height:18px;border-radius:50%;background:${color};border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)"></div>`,
     iconSize: [18, 18],
     iconAnchor: [9, 9],
   });
-const campPin = makePin('camp', '#16a34a');
-const areaPin = makePin('area', '#ea580c');
+const campPin = makePin('camp', MAP_COLORS.camp);
+const areaPin = makePin('area', MAP_COLORS.area);
 
 const isValid = (item: { latitude: number; longitude: number }) =>
   Number.isFinite(item.latitude) && Number.isFinite(item.longitude);
@@ -103,7 +104,7 @@ export function ReliefMap({ camps = [], areas = [] }: ReliefMapProps) {
               <Circle
                 center={[a.latitude, a.longitude]}
                 radius={a.radiusKm * 1000}
-                pathOptions={{ color: '#ea580c' }}
+                pathOptions={{ color: MAP_COLORS.area }}
                 interactive={false}
               />
             ) : null}

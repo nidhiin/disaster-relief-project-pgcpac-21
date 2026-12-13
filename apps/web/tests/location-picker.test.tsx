@@ -84,3 +84,21 @@ describe('LocationPicker: radius circle', () => {
     expect(circles(radiusKm)).toBe(0);
   });
 });
+
+describe('LocationPicker: colour code', () => {
+  const pinColor = (kind?: 'camp' | 'area') => {
+    const { container } = render(
+      <LocationPicker kind={kind} latitude="10.5" longitude="76.2" onChange={vi.fn()} />,
+    );
+    return (container.querySelector('.location-pin div') as HTMLElement).style.background;
+  };
+
+  it('is green for a camp and orange for an area', () => {
+    expect(pinColor('camp')).toContain('rgb(22, 163, 74)');
+    expect(pinColor('area')).toContain('rgb(234, 88, 12)');
+  });
+
+  it('is orange when no kind is given', () => {
+    expect(pinColor()).toContain('rgb(234, 88, 12)');
+  });
+});

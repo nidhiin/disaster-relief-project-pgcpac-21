@@ -169,6 +169,7 @@ export function CampFormDialog({ camp, onClose, onSaved }: Props) {
               />
             </div>
             <LocationPicker
+              kind="camp"
               latitude={latitude}
               longitude={longitude}
               center={mapCenter}

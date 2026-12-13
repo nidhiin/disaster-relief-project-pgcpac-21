@@ -4,17 +4,21 @@ import { useEffect, useState } from 'react';
 import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { Button } from '@repo/ui/components/button';
 import { formatCoordinate, parseCoordinates } from '@/utils/coordinates';
+import { MAP_COLORS, type MapKind } from '@/utils/map-colors';
 
 // Centre of India, used until the user has chosen a place.
 const DEFAULT_CENTER: [number, number] = [22.5, 79];
 
-// A simple round pin. A divIcon needs no image files, which Leaflet's default icons do.
-const pin = L.divIcon({
-  className: 'location-pin',
-  html: '<div style="width:20px;height:20px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)"></div>',
-  iconSize: [20, 20],
-  iconAnchor: [10, 10],
-});
+// A simple round pin in the colour of what is being placed. A divIcon needs no image files,
+// which Leaflet's default icons do.
+const makePin = (color: string) =>
+  L.divIcon({
+    className: 'location-pin',
+    html: `<div style="width:20px;height:20px;border-radius:50%;background:${color};border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)"></div>`,
+    iconSize: [20, 20],
+    iconAnchor: [10, 10],
+  });
+const pins = { camp: makePin(MAP_COLORS.camp), area: makePin(MAP_COLORS.area) };
 
 const round = (value: number) => Number(formatCoordinate(value));
 
@@ -77,6 +81,8 @@ const LOCATION_ERRORS: Record<number, string> = {
 };
 
 interface LocationPickerProps {
+  /** What is being placed: sets the pin colour (camps green, areas orange). */
+  kind?: MapKind;
   /** Current form values (text). The marker only shows when both are valid. */
   latitude: string;
   longitude: string;
@@ -89,6 +95,7 @@ interface LocationPickerProps {
 
 /** A small map: click it, or drag the pin, to fill in latitude and longitude. */
 export function LocationPicker({
+  kind = 'area',
   latitude,
   longitude,
   radiusKm,
@@ -137,12 +144,17 @@ export function LocationPicker({
           <ClickToPick onPick={pick} />
           <KeepMarkerInView position={position} radiusKm={validRadius} center={center} />
           {position && validRadius ? (
-            <Circle center={position} radius={validRadius * 1000} interactive={false} />
+            <Circle
+              center={position}
+              radius={validRadius * 1000}
+              pathOptions={{ color: MAP_COLORS[kind] }}
+              interactive={false}
+            />
           ) : null}
           {position ? (
             <Marker
               position={position}
-              icon={pin}
+              icon={pins[kind]}
               draggable
               eventHandlers={{
                 dragend: (event) => {

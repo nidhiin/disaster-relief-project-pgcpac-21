@@ -125,6 +125,7 @@ export function AreaFormDialog({ disasterId, area, onClose, onSaved }: Props) {
               />
             </div>
             <LocationPicker
+              kind="area"
               latitude={latitude}
               longitude={longitude}
               radiusKm={radiusKm}
