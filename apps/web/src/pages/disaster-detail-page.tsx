@@ -17,10 +17,12 @@ import { LoadingState } from '@repo/ui/composites/loading-state';
 import { AreaFormDialog } from '@/components/area-form-dialog';
 import { DisasterFormDialog } from '@/components/disaster-form-dialog';
 import { PageHeader } from '@/components/page-header';
+import { ReliefMap } from '@/components/relief-map';
 import { useAuth } from '@/contexts/auth-context';
 import { useAsync } from '@/hooks/use-async';
 import { useDocumentTitle } from '@/hooks/use-document-title';
 import { PATHS } from '@/routes/paths';
+import { campsApi } from '@/services/camps.service';
 import { disastersApi } from '@/services/disasters.service';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' });
@@ -35,6 +37,11 @@ export function DisasterDetailPage() {
     isLoading,
     reload,
   } = useAsync((s) => disastersApi.get(id, s), [id]);
+  // The camps of this disaster, for the map (the API's page maximum is 100).
+  const { data: camps } = useAsync(
+    (s) => campsApi.list({ disasterId: id, page: 1, pageSize: 100 }, s),
+    [id],
+  );
   useDocumentTitle(disaster?.name ?? 'Disaster');
 
   const [editingDisaster, setEditingDisaster] = useState(false);
@@ -103,6 +110,32 @@ export function DisasterDetailPage() {
               </div>
             ) : null}
           </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Map</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ReliefMap
+            areas={disaster.areas.map((a) => ({
+              id: a.id,
+              name: a.name,
+              latitude: a.latitude,
+              longitude: a.longitude,
+              radiusKm: a.radiusKm,
+              detail: a.affectedPopulation ? `${a.affectedPopulation} people affected` : undefined,
+            }))}
+            camps={(camps?.data ?? []).map((c) => ({
+              id: c.id,
+              name: c.name,
+              latitude: c.latitude,
+              longitude: c.longitude,
+              detail: `${c.currentOccupancy} of ${c.capacity} places used`,
+              href: `${PATHS.camps}/${c.id}`,
+            }))}
+          />
         </CardContent>
       </Card>
 

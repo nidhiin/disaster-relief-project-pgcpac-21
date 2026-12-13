@@ -10,6 +10,7 @@ import { LoadingState } from '@repo/ui/composites/loading-state';
 import { CampFormDialog } from '@/components/camp-form-dialog';
 import { OccupancyForm } from '@/components/occupancy-form';
 import { PageHeader } from '@/components/page-header';
+import { ReliefMap } from '@/components/relief-map';
 import { useAuth } from '@/contexts/auth-context';
 import { useAsync } from '@/hooks/use-async';
 import { useDocumentTitle } from '@/hooks/use-document-title';
@@ -132,6 +133,25 @@ export function CampDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Map</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ReliefMap
+            camps={[
+              {
+                id: camp.id,
+                name: camp.name,
+                latitude: camp.latitude,
+                longitude: camp.longitude,
+                detail: `${camp.currentOccupancy} of ${camp.capacity} places used`,
+              },
+            ]}
+          />
+        </CardContent>
+      </Card>
 
       {editing ? (
         <CampFormDialog
