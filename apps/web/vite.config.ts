@@ -27,6 +27,7 @@ export default defineConfig({
               test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
             },
             { name: 'charts', test: /node_modules[\\/](recharts|d3-|victory-vendor)/ },
+            { name: 'map', test: /node_modules[\\/](leaflet|react-leaflet|@react-leaflet)[\\/]/ },
           ],
         },
       },

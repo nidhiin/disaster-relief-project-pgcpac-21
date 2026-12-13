@@ -10,6 +10,8 @@
 //   - Enum values: UPPER_CASE.
 //   - Referenced records are never deleted (onDelete: Restrict); deactivate them instead.
 //   - Ids are `cuid` strings (as in the original template), not auto-increment integers.
+//   - CHECK constraints (occupancy <= capacity, coordinate ranges)
+//     live in the migration SQL because Prisma cannot express them.
 
 generator client {
   provider     = "prisma-client"
@@ -24,6 +26,16 @@ datasource db {
 // ─────────────────────────────── Enums ───────────────────────────────
 
 enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum DisasterStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum CampStatus {
   ACTIVE
   INACTIVE
 }
@@ -43,6 +55,8 @@ model User {
 
   sessions         Session[]
   userRoles        UserRole[]
+  disastersCreated Disaster[]
+  campsManaged     ReliefCamp[]
 
   @@index([status])
   @@index([createdAt])
@@ -100,4 +114,73 @@ model Session {
   @@index([familyId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+// ───────────────── Module 2: disasters, areas and relief camps ─────────────────
+
+model Disaster {
+  id          String         @id @default(cuid(2)) @map("disaster_id")
+  name        String         @map("disaster_name") @db.VarChar(150)
+  type        String         @map("disaster_type") @db.VarChar(50)
+  description String?        @db.Text
+  severity    String?        @db.VarChar(20)
+  startDate   DateTime       @map("start_date")
+  endDate     DateTime?      @map("end_date")
+  status      DisasterStatus @default(ACTIVE)
+  createdById String         @map("created_by")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  createdBy User           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  areas     AffectedArea[]
+
+  @@index([status])
+  @@index([createdById])
+  @@map("disasters")
+}
+
+model AffectedArea {
+  id                 String   @id @default(cuid(2)) @map("area_id")
+  disasterId         String   @map("disaster_id")
+  name               String   @map("area_name") @db.VarChar(150)
+  district           String?  @db.VarChar(100)
+  state              String?  @db.VarChar(100)
+  latitude           Decimal  @db.Decimal(9, 6)
+  longitude          Decimal  @db.Decimal(9, 6)
+  severity           String?  @db.VarChar(20)
+  affectedPopulation Int?     @map("affected_population")
+  radiusKm           Decimal? @map("radius_km") @db.Decimal(7, 2)
+  description        String?  @db.Text
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  disaster Disaster     @relation(fields: [disasterId], references: [id], onDelete: Restrict)
+  camps    ReliefCamp[]
+
+  @@index([disasterId])
+  @@map("affected_areas")
+}
+
+model ReliefCamp {
+  id               String     @id @default(cuid(2)) @map("camp_id")
+  areaId           String     @map("area_id")
+  managerId        String     @map("manager_id")
+  name             String     @map("camp_name") @db.VarChar(150)
+  address          String     @db.Text
+  latitude         Decimal    @db.Decimal(9, 6)
+  longitude        Decimal    @db.Decimal(9, 6)
+  capacity         Int
+  currentOccupancy Int        @default(0) @map("current_occupancy")
+  contactNumber    String     @map("contact_number") @db.VarChar(20)
+  status           CampStatus @default(ACTIVE)
+  createdAt        DateTime   @default(now()) @map("created_at")
+  updatedAt        DateTime   @updatedAt @map("updated_at")
+
+  area    AffectedArea @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  manager User         @relation(fields: [managerId], references: [id], onDelete: Restrict)
+
+  @@index([areaId])
+  @@index([managerId])
+  @@index([status])
+  @@map("relief_camps")
 }

@@ -6,4 +6,6 @@ export const PATHS = {
   dashboard: '/dashboard',
   profile: '/profile',
   adminUsers: '/admin/users',
+  disasters: '/disasters',
+  camps: '/camps',
 } as const;

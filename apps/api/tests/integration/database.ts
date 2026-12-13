@@ -32,6 +32,9 @@ export function createTestPrisma(): PrismaClient {
 /** Deletes all rows (children first). Only ever called on the guarded test database. */
 export async function resetDatabase(prisma: PrismaClient): Promise<void> {
   getTestDatabaseUrl();
+  await prisma.reliefCamp.deleteMany();
+  await prisma.affectedArea.deleteMany();
+  await prisma.disaster.deleteMany();
   await prisma.session.deleteMany();
   await prisma.user.deleteMany();
 }

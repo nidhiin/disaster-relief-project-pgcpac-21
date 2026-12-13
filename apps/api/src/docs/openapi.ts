@@ -1,5 +1,6 @@
 import { ALL_ROLES, API_PREFIX } from '@repo/shared';
 import { bearer, errorResponse, json, paginationParams, ref, success } from './openapi-helpers';
+import { reliefPaths, reliefSchemas, reliefTags } from './relief-openapi';
 import { loginSchema, registerSchema, updateProfileSchema, z } from '@repo/shared';
 
 /**
@@ -33,7 +34,13 @@ export function createOpenApiDocument(serverUrl: string) {
         'Generic REST API. Authenticate with `POST /auth/login`, then click **Authorize** and paste the `accessToken`.',
     },
     servers: [{ url: `${serverUrl}${API_PREFIX}` }],
-    tags: [{ name: 'Health' }, { name: 'Auth' }, { name: 'Users' }, { name: 'Examples' }],
+    tags: [
+      { name: 'Health' },
+      { name: 'Auth' },
+      { name: 'Users' },
+      ...reliefTags,
+      { name: 'Examples' },
+    ],
     components: {
       securitySchemes: {
         bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
@@ -43,6 +50,7 @@ export function createOpenApiDocument(serverUrl: string) {
         LoginRequest: jsonSchema(loginSchema),
         RegisterRequest: jsonSchema(registerSchema),
         UpdateProfileRequest: jsonSchema(updateProfileSchema),
+        ...reliefSchemas,
         User: {
           type: 'object',
           required: ['id', 'name', 'email', 'roles', 'isActive', 'createdAt', 'updatedAt'],
@@ -270,6 +278,7 @@ export function createOpenApiDocument(serverUrl: string) {
           },
         },
       },
+      ...reliefPaths,
       '/examples': {
         get: {
           tags: ['Examples'],

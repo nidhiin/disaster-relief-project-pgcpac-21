@@ -3,3 +3,8 @@
 
 /* Scan this app's sources for Tailwind classes. */
 @source '../';
+
+/* Keep Leaflet controls below sticky headers and dialogs. */
+.leaflet-container {
+  font: inherit;
+}
