@@ -27,7 +27,7 @@ export interface MapArea {
 // Centre of India, used when there is nothing to show yet.
 const DEFAULT_CENTER: [number, number] = [22.5, 79];
 
-// Round pins from divIcon, so no image files are needed. Camps are blue, areas are orange.
+// Round pins from divIcon, so no image files are needed. Camps are green, areas are orange.
 const makePin = (kind: 'camp' | 'area', color: string) =>
   L.divIcon({
     className: `relief-pin-${kind}`,
@@ -35,7 +35,7 @@ const makePin = (kind: 'camp' | 'area', color: string) =>
     iconSize: [18, 18],
     iconAnchor: [9, 9],
   });
-const campPin = makePin('camp', '#2563eb');
+const campPin = makePin('camp', '#16a34a');
 const areaPin = makePin('area', '#ea580c');
 
 const isValid = (item: { latitude: number; longitude: number }) =>
@@ -138,7 +138,7 @@ export function ReliefMap({ camps = [], areas = [] }: ReliefMapProps) {
       </MapContainer>
       <div className="flex gap-4 border-t px-3 py-2 text-xs text-muted-foreground">
         <span>
-          <span className="mr-1 inline-block size-2.5 rounded-full bg-blue-600" />
+          <span className="mr-1 inline-block size-2.5 rounded-full bg-green-600" />
           Relief camp
         </span>
         <span>
