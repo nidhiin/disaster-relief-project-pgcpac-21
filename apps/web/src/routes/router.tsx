@@ -43,6 +43,30 @@ export const routes: RouteObject[] = [
               { path: PATHS.dashboard, element: <DashboardPage /> },
               { path: PATHS.profile, element: <ProfilePage /> },
               {
+                path: PATHS.disasters,
+                lazy: async () => ({
+                  Component: (await import('@/pages/disasters-page')).DisastersPage,
+                }),
+              },
+              {
+                path: PATHS.camps,
+                lazy: async () => ({
+                  Component: (await import('@/pages/camps-page')).CampsPage,
+                }),
+              },
+              {
+                path: `${PATHS.camps}/:id`,
+                lazy: async () => ({
+                  Component: (await import('@/pages/camp-detail-page')).CampDetailPage,
+                }),
+              },
+              {
+                path: `${PATHS.disasters}/:id`,
+                lazy: async () => ({
+                  Component: (await import('@/pages/disaster-detail-page')).DisasterDetailPage,
+                }),
+              },
+              {
                 // Role-based route: only ADMIN users.
                 element: <ProtectedRoute roles={[ROLES.ADMIN]} />,
                 children: [

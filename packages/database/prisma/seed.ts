@@ -84,6 +84,66 @@ async function main(): Promise<void> {
           userRoles: { create: [{ roleId: roleId('CAMP_MANAGER') }] },
         },
       });
+
+      // A demo disaster with two areas and one camp (needs the seed admin and the demo manager).
+      const demoAdmin = adminEmail
+        ? await prisma.user.findUnique({ where: { email: adminEmail } })
+        : null;
+      const demoManager = await prisma.user.findUnique({ where: { email: 'manager@example.com' } });
+      const demoDisaster = 'Demo Flood 2026';
+      const alreadySeeded = await prisma.disaster.findFirst({ where: { name: demoDisaster } });
+      if (demoAdmin && demoManager && !alreadySeeded) {
+        const disaster = await prisma.disaster.create({
+          data: {
+            name: demoDisaster,
+            type: 'FLOOD',
+            severity: 'HIGH',
+            description: 'Fictional demo disaster for development.',
+            startDate: new Date('2026-08-01'),
+            createdById: demoAdmin.id,
+            areas: {
+              create: [
+                {
+                  name: 'Riverside',
+                  district: 'Demo District',
+                  state: 'Demo State',
+                  latitude: 10.05,
+                  longitude: 76.3,
+                  affectedPopulation: 1200,
+                  radiusKm: 3,
+                },
+                {
+                  name: 'Old Town',
+                  district: 'Demo District',
+                  state: 'Demo State',
+                  latitude: 10.1,
+                  longitude: 76.35,
+                  affectedPopulation: 800,
+                },
+              ],
+            },
+          },
+          include: { areas: true },
+        });
+        const riverside = disaster.areas.find((area) => area.name === 'Riverside');
+        if (!riverside) throw new Error('Demo area Riverside was not created');
+        await prisma.reliefCamp.create({
+          data: {
+            areaId: riverside.id,
+            managerId: demoManager.id,
+            name: 'Riverside Community Hall',
+            address: '1 Demo Street, Riverside',
+            latitude: 10.051,
+            longitude: 76.301,
+            capacity: 200,
+            currentOccupancy: 40,
+            contactNumber: '9876500000',
+          },
+        });
+        console.info(`✓ Demo disaster "${demoDisaster}" with 2 areas and 1 camp.`);
+      } else if (!alreadySeeded) {
+        console.info('• Demo disaster skipped (needs SEED_ADMIN_EMAIL and the demo manager).');
+      }
       console.info(`✓ Demo users ready (${created} new).`);
     } else {
       console.info('• SEED_DEMO_PASSWORD not set: skipping demo users.');

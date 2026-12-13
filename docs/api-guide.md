@@ -4,19 +4,31 @@ Base URL: `http://localhost:3000/api/v1` · Interactive docs: **http://localhost
 
 ## Endpoints
 
-| Method | Endpoint           | Auth                         | Description                                                       |
-| ------ | ------------------ | ---------------------------- | ----------------------------------------------------------------- |
-| GET    | `/health`          | none                         | Liveness (process is up)                                          |
-| GET    | `/ready`           | none                         | Readiness (database reachable) · 200 / 503                        |
-| POST   | `/auth/register`   | none (rate limited)          | Create a CITIZEN account and start a session                      |
-| POST   | `/auth/login`      | none (rate limited)          | Log in                                                            |
-| POST   | `/auth/refresh`    | refresh cookie + CSRF header | Rotate refresh token, new access token                            |
-| POST   | `/auth/logout`     | refresh cookie + CSRF header | Revoke session, clear cookie (204)                                |
-| GET    | `/users/me`        | Bearer                       | Current user                                                      |
-| PATCH  | `/users/me`        | Bearer                       | Update name / email                                               |
-| GET    | `/users`           | Bearer + **ADMIN**           | Paginated list (`page`, `pageSize`, `search`, `role`)             |
-| PUT    | `/users/:id/roles` | Bearer + **ADMIN**           | Replace a user's roles (takes effect at their next token refresh) |
-| GET    | `/examples`        | Bearer                       | Demo items (`page`, `pageSize`, `category`)                       |
+| Method | Endpoint               | Auth                                      | Description                                                                     |
+| ------ | ---------------------- | ----------------------------------------- | ------------------------------------------------------------------------------- |
+| GET    | `/health`              | none                                      | Liveness (process is up)                                                        |
+| GET    | `/ready`               | none                                      | Readiness (database reachable) · 200 / 503                                      |
+| POST   | `/auth/register`       | none (rate limited)                       | Create a CITIZEN account and start a session                                    |
+| POST   | `/auth/login`          | none (rate limited)                       | Log in                                                                          |
+| POST   | `/auth/refresh`        | refresh cookie + CSRF header              | Rotate refresh token, new access token                                          |
+| POST   | `/auth/logout`         | refresh cookie + CSRF header              | Revoke session, clear cookie (204)                                              |
+| GET    | `/users/me`            | Bearer                                    | Current user                                                                    |
+| PATCH  | `/users/me`            | Bearer                                    | Update name / email                                                             |
+| GET    | `/users`               | Bearer + **ADMIN**                        | Paginated list (`page`, `pageSize`, `search`, `role`)                           |
+| PUT    | `/users/:id/roles`     | Bearer + **ADMIN**                        | Replace a user's roles (takes effect at their next token refresh)               |
+| GET    | `/disasters`           | Bearer                                    | Paginated list (`page`, `pageSize`, `search`, `type`, `severity`, `status`)     |
+| POST   | `/disasters`           | Bearer + **ADMIN**                        | Register a disaster (`createdById` comes from the token)                        |
+| GET    | `/disasters/:id`       | Bearer                                    | One disaster with its affected areas                                            |
+| PATCH  | `/disasters/:id`       | Bearer + **ADMIN**                        | Update details or status. Closing without an end date sets it to now            |
+| GET    | `/disasters/:id/areas` | Bearer                                    | Affected areas of a disaster                                                    |
+| POST   | `/disasters/:id/areas` | Bearer + **ADMIN**                        | Add an affected area (optional `radiusKm`, up to 1000)                          |
+| PATCH  | `/affected-areas/:id`  | Bearer + **ADMIN**                        | Update an affected area                                                         |
+| GET    | `/camps`               | Bearer                                    | Paginated list (`page`, `pageSize`, `search`, `status`, `areaId`, `disasterId`) |
+| POST   | `/camps`               | Bearer + **ADMIN**                        | Register a camp and assign its manager (must have the CAMP_MANAGER role)        |
+| GET    | `/camps/:id`           | Bearer                                    | One camp, with `availablePlaces`                                                |
+| PATCH  | `/camps/:id`           | Bearer + **ADMIN**                        | Edit details, change manager, or set `status` to INACTIVE                       |
+| PATCH  | `/camps/:id/occupancy` | Bearer + **ADMIN** or that camp's manager | Set current occupancy (0 to capacity)                                           |
+| GET    | `/examples`            | Bearer                                    | Demo items (`page`, `pageSize`, `category`)                                     |
 
 ## Response format
 

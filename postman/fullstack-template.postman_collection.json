@@ -398,6 +398,322 @@
       ]
     },
     {
+      "name": "Relief",
+      "item": [
+        {
+          "name": "List disasters",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disasters?type=FLOOD&status=ACTIVE",
+              "host": ["{{baseUrl}}"],
+              "path": ["disasters"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "FLOOD",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register disaster (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disasters",
+              "host": ["{{baseUrl}}"],
+              "path": ["disasters"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kerala floods\",\n  \"type\": \"FLOOD\",\n  \"severity\": \"HIGH\",\n  \"startDate\": \"2026-08-01\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get disaster",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disasters/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["disasters", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Close disaster (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disasters/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["disasters", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CLOSED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add affected area (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/disasters/:id/areas",
+              "host": ["{{baseUrl}}"],
+              "path": ["disasters", ":id", "areas"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Riverside\",\n  \"latitude\": 10.05,\n  \"longitude\": 76.3,\n  \"radiusKm\": 3\n}"
+            }
+          }
+        },
+        {
+          "name": "Update affected area (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/affected-areas/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["affected-areas", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"affectedPopulation\": 1500\n}"
+            }
+          }
+        },
+        {
+          "name": "List camps",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/camps?status=ACTIVE&search=",
+              "host": ["{{baseUrl}}"],
+              "path": ["camps"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "ACTIVE",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register camp (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/camps",
+              "host": ["{{baseUrl}}"],
+              "path": ["camps"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"areaId\": \"\",\n  \"managerId\": \"\",\n  \"name\": \"Riverside Community Hall\",\n  \"address\": \"1 Demo Street\",\n  \"latitude\": 10.051,\n  \"longitude\": 76.301,\n  \"capacity\": 200,\n  \"contactNumber\": \"9876500000\"\n}"
+            },
+            "description": "managerId must belong to a user with the CAMP_MANAGER role."
+          }
+        },
+        {
+          "name": "Get camp",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/camps/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["camps", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Deactivate camp (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/camps/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["camps", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Set occupancy (ADMIN or camp manager)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/camps/:id/occupancy",
+              "host": ["{{baseUrl}}"],
+              "path": ["camps", ":id", "occupancy"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentOccupancy\": 40\n}"
+            },
+            "description": "Returns 400 above the capacity."
+          }
+        }
+      ]
+    },
+    {
       "name": "Examples",
       "item": [
         {

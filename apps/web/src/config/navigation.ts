@@ -1,4 +1,4 @@
-import { LayoutDashboardIcon, UserIcon, UsersIcon } from 'lucide-react';
+import { LayoutDashboardIcon, SirenIcon, TentIcon, UserIcon, UsersIcon } from 'lucide-react';
 import { ROLES } from '@repo/shared';
 import { PATHS } from '@/routes/paths';
 import type { NavGroup } from '@/types/navigation';
@@ -10,6 +10,13 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { title: 'Dashboard', to: PATHS.dashboard, icon: LayoutDashboardIcon },
       { title: 'Profile', to: PATHS.profile, icon: UserIcon },
+    ],
+  },
+  {
+    label: 'Relief',
+    items: [
+      { title: 'Disasters', to: PATHS.disasters, icon: SirenIcon },
+      { title: 'Relief camps', to: PATHS.camps, icon: TentIcon },
     ],
   },
   {

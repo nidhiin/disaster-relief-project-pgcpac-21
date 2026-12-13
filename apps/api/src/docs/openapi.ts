@@ -1,4 +1,6 @@
-import { ALL_ROLES, API_PREFIX, PAGINATION } from '@repo/shared';
+import { ALL_ROLES, API_PREFIX } from '@repo/shared';
+import { bearer, errorResponse, json, paginationParams, ref, success } from './openapi-helpers';
+import { reliefPaths, reliefSchemas, reliefTags } from './relief-openapi';
 import { loginSchema, registerSchema, updateProfileSchema, z } from '@repo/validation';
 
 /**
@@ -8,31 +10,6 @@ import { loginSchema, registerSchema, updateProfileSchema, z } from '@repo/valid
 const jsonSchema = (schema: z.ZodType) =>
   z.toJSONSchema(schema, { io: 'input', target: 'openapi-3.0' });
 
-const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
-const json = (schema: object) => ({ 'application/json': { schema } });
-const success = (data: object, extra: Record<string, object> = {}) => ({
-  type: 'object',
-  required: ['success', 'data'],
-  properties: { success: { type: 'boolean', const: true }, data, ...extra },
-});
-const errorResponse = (description: string) => ({ description, content: json(ref('ApiError')) });
-const paginationParams = [
-  {
-    name: 'page',
-    in: 'query',
-    schema: { type: 'integer', minimum: 1, default: PAGINATION.DEFAULT_PAGE },
-  },
-  {
-    name: 'pageSize',
-    in: 'query',
-    schema: {
-      type: 'integer',
-      minimum: 1,
-      maximum: PAGINATION.MAX_PAGE_SIZE,
-      default: PAGINATION.DEFAULT_PAGE_SIZE,
-    },
-  },
-];
 const csrfHeader = {
   name: 'X-Requested-With',
   in: 'header',
@@ -40,7 +17,6 @@ const csrfHeader = {
   description: 'CSRF protection: must be `XMLHttpRequest`.',
   schema: { type: 'string', enum: ['XMLHttpRequest'] },
 };
-const bearer = [{ bearerAuth: [] }];
 const authResponses = (status: string, description: string) => ({
   [status]: {
     description: `${description}. Sets the HttpOnly \`refresh_token\` cookie.`,
@@ -58,7 +34,13 @@ export function createOpenApiDocument(serverUrl: string) {
         'Generic REST API. Authenticate with `POST /auth/login`, then click **Authorize** and paste the `accessToken`.',
     },
     servers: [{ url: `${serverUrl}${API_PREFIX}` }],
-    tags: [{ name: 'Health' }, { name: 'Auth' }, { name: 'Users' }, { name: 'Examples' }],
+    tags: [
+      { name: 'Health' },
+      { name: 'Auth' },
+      { name: 'Users' },
+      ...reliefTags,
+      { name: 'Examples' },
+    ],
     components: {
       securitySchemes: {
         bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
@@ -68,6 +50,7 @@ export function createOpenApiDocument(serverUrl: string) {
         LoginRequest: jsonSchema(loginSchema),
         RegisterRequest: jsonSchema(registerSchema),
         UpdateProfileRequest: jsonSchema(updateProfileSchema),
+        ...reliefSchemas,
         User: {
           type: 'object',
           required: ['id', 'name', 'email', 'roles', 'isActive', 'createdAt', 'updatedAt'],
@@ -295,6 +278,7 @@ export function createOpenApiDocument(serverUrl: string) {
           },
         },
       },
+      ...reliefPaths,
       '/examples': {
         get: {
           tags: ['Examples'],
