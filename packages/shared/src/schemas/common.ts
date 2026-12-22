@@ -1,4 +1,4 @@
-import { PAGINATION, PASSWORD_RULES } from '@repo/shared';
+import { PAGINATION, PASSWORD_RULES } from '../constants';
 import { z } from 'zod';
 
 export const emailSchema = z

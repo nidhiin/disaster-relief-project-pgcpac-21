@@ -49,8 +49,7 @@ apps/
   web/                 React + Vite single-page app
   api/                 Express REST API
 packages/
-  shared/              Browser/server-safe types, API contracts, constants
-  validation/          Zod schemas used by BOTH web and API
+  shared/              Types, constants and Zod schemas used by BOTH web and API
   database/            Prisma schema, migrations, seed, client (server-only)
   ui/                  shadcn/ui component library (Tailwind v4 + Radix)
   eslint-config/       Shared ESLint flat configs (base, react, node)
@@ -94,7 +93,7 @@ docker/                MySQL init script for Docker Compose
 | [Monorepo guide](docs/monorepo-guide.md)     | Turborepo, npm workspaces, caching, package strategy     |
 | [Frontend guide](docs/frontend-guide.md)     | Pages, routing, forms, shadcn/ui, API calls              |
 | [Backend guide](docs/backend-guide.md)       | Modules, middleware, errors, real-time                   |
-| [Shared packages](docs/shared-packages.md)   | `@repo/shared`, `@repo/validation`, `@repo/ui`, configs  |
+| [Shared packages](docs/shared-packages.md)   | `@repo/shared`, `@repo/ui`, configs                      |
 | [Database guide](docs/database-guide.md)     | Models, migrations, seed, MySQL Workbench, Prisma Studio |
 | [Authentication](docs/authentication.md)     | Tokens, cookies, rotation, CSRF, roles                   |
 | [API guide](docs/api-guide.md)               | Endpoints, responses, Swagger, Postman                   |

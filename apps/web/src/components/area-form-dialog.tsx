@@ -1,7 +1,7 @@
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { SEVERITIES, type AffectedAreaDto } from '@repo/shared';
-import { createAreaSchema, updateAreaSchema } from '@repo/validation';
+import { createAreaSchema, updateAreaSchema } from '@repo/shared';
 import { Button } from '@repo/ui/components/button';
 import {
   Dialog,

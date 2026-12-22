@@ -17,7 +17,7 @@
 
 - [ ] `npm run check` passes (format, lint, typecheck, unit tests)
 - [ ] `npm run test:integration` passes (if the API or database changed)
-- [ ] New/changed validation lives in `@repo/validation`, contracts in `@repo/shared`
+- [ ] New/changed validation and contracts live in `@repo/shared`
 - [ ] Database changes include a migration (`npm run db:migrate`)
 - [ ] Docs and `.env.example` files are updated
 - [ ] No secrets, tokens or personal data are committed or logged

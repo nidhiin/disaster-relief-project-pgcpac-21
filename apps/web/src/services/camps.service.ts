@@ -1,5 +1,5 @@
 import type { ApiPaginated, ApiSuccess, CampDto } from '@repo/shared';
-import type { PaginationInput, z, createCampSchema, updateCampSchema } from '@repo/validation';
+import type { PaginationInput, z, createCampSchema, updateCampSchema } from '@repo/shared';
 import { http } from './http';
 
 export type CampBody = z.input<typeof createCampSchema>;

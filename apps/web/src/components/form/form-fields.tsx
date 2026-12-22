@@ -21,7 +21,7 @@ import { Textarea } from '@repo/ui/components/textarea';
 /**
  * Reusable react-hook-form fields built on shadcn `Field`. Each one wires up
  * the label, `aria-invalid`, the description and the error message, so forms
- * stay short and accessible. Validation rules come from @repo/validation.
+ * stay short and accessible. Validation rules come from @repo/shared.
  */
 interface BaseFieldProps<T extends FieldValues> {
   control: Control<T>;

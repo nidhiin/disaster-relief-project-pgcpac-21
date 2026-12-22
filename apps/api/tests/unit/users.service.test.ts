@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Role } from '@repo/shared';
 import { ConflictError, NotFoundError } from '../../src/errors';
 import { createUserService } from '../../src/modules/users/users.service';
-import type { UserRecord } from '../../src/modules/users/users.types';
+import type { UserRecord } from '../../src/modules/users/users.repository';
 import { createInMemoryUserRepository } from '../helpers/in-memory-repositories';
 
 function makeUser(id: string, name: string, roles: Role[]): UserRecord {

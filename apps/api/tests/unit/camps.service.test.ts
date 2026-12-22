@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Role } from '@repo/shared';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../src/errors';
 import { createCampService } from '../../src/modules/camps/camps.service';
-import type { UserRecord } from '../../src/modules/users/users.types';
+import type { UserRecord } from '../../src/modules/users/users.repository';
 import {
   createInMemoryCampRepository,
   createInMemoryDisasterRepository,

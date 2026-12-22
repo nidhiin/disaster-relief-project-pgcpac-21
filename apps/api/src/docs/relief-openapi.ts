@@ -8,7 +8,7 @@ import {
   updateDisasterSchema,
   updateOccupancySchema,
   z,
-} from '@repo/validation';
+} from '@repo/shared';
 import { bearer, errorResponse, json, paginationParams, ref, success } from './openapi-helpers';
 
 /** OpenAPI parts for disasters, affected areas and relief camps. */

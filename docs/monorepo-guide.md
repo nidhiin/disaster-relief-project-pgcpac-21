@@ -26,7 +26,7 @@ A workspace depends on another by listing it with version `*`:
 Useful commands:
 
 ```bash
-npm install zod -w @repo/validation        # add a dependency to one workspace
+npm install zod -w @repo/shared        # add a dependency to one workspace
 npm install -D vitest -w web               # add a dev dependency
 npm run test -w api                        # run a script in one workspace
 npm ls @repo/shared                        # see who uses a package
@@ -76,7 +76,7 @@ Force a re-run with `npx turbo run build --force`.
 
 ## Internal package strategy: "just-in-time" packages
 
-Internal packages (`@repo/shared`, `@repo/validation`, `@repo/ui`, `@repo/database`) are **not compiled on their own**. Their `package.json` `exports` point straight at TypeScript source:
+Internal packages (`@repo/shared`, `@repo/ui`, `@repo/database`) are **not compiled on their own**. Their `package.json` `exports` point straight at TypeScript source:
 
 ```json
 "exports": { ".": "./src/index.ts" }

@@ -75,14 +75,14 @@ All other endpoints use the `Authorization` header, which browsers never attach 
 
 ## Passwords
 
-bcrypt via `bcryptjs` (pure JavaScript, the same algorithm and hash format as the native `bcrypt` package, with no compiler needed on Windows). Cost factor `BCRYPT_ROUNDS` (default 12). Rules (in `@repo/validation`): 8–72 characters, upper case, lower case and a digit.
+bcrypt via `bcryptjs` (pure JavaScript, the same algorithm and hash format as the native `bcrypt` package, with no compiler needed on Windows). Cost factor `BCRYPT_ROUNDS` (default 12). Rules (in `@repo/shared`): 8–72 characters, upper case, lower case and a digit.
 
 ## Authorization (roles)
 
 Roles: `ADMIN`, `CAMP_MANAGER`, `VOLUNTEER`, `CITIZEN` (`@repo/shared` `ROLES`). A user can hold several; the access token carries them as `roles`, and `authorize(...)` allows a request when the user holds at least one of the listed roles.
 
 ```ts
-router.get('/', authenticate(tokens), authorize(ROLES.ADMIN), controller.list);
+router.get('/', authenticate(tokens), authorize(ROLES.ADMIN), listUsers);
 ```
 
 In the web app, `ProtectedRoute roles={[ROLES.ADMIN]}` and navigation `roles` hide what users cannot use, but **only the API enforces access**.

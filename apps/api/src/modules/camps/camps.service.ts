@@ -3,15 +3,39 @@ import {
   ROLES,
   toSkipTake,
   type CampDto,
+  type CreateCampInput,
+  type ListCampsQuery,
   type Paginated,
   type Role,
+  type UpdateCampInput,
 } from '@repo/shared';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../errors';
 import type { DisasterRepository } from '../disasters/disasters.repository';
 import type { UserRepository } from '../users/users.repository';
-import { toCampDto } from './camps.mapper';
-import type { CampRepository } from './camps.repository';
-import type { CreateCampInput, ListCampsQuery, UpdateCampInput } from './camps.validators';
+import type { CampRecord, CampRepository } from './camps.repository';
+
+export function toCampDto(camp: CampRecord): CampDto {
+  return {
+    id: camp.id,
+    areaId: camp.areaId,
+    areaName: camp.areaName,
+    disasterId: camp.disasterId,
+    disasterName: camp.disasterName,
+    managerId: camp.managerId,
+    managerName: camp.managerName,
+    name: camp.name,
+    address: camp.address,
+    latitude: camp.latitude,
+    longitude: camp.longitude,
+    capacity: camp.capacity,
+    currentOccupancy: camp.currentOccupancy,
+    availablePlaces: camp.capacity - camp.currentOccupancy,
+    contactNumber: camp.contactNumber,
+    status: camp.status,
+    createdAt: camp.createdAt.toISOString(),
+    updatedAt: camp.updatedAt.toISOString(),
+  };
+}
 
 export interface CampActor {
   userId: string;

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { CAMP_STATUSES, type CampDto } from '@repo/shared';
-import { createCampSchema, updateCampSchema } from '@repo/validation';
+import { createCampSchema, updateCampSchema } from '@repo/shared';
 import { Button } from '@repo/ui/components/button';
 import {
   Dialog,

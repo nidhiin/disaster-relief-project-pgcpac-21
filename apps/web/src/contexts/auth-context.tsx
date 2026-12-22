@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { Role, UserDto } from '@repo/shared';
-import type { LoginInput, RegisterInput } from '@repo/validation';
+import type { LoginInput, RegisterInput } from '@repo/shared';
 import { authApi } from '@/services/auth.service';
 import { onSessionChange, refreshAccessToken } from '@/services/http';
 

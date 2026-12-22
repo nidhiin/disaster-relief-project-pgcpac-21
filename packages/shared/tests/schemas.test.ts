@@ -6,7 +6,7 @@ import {
   registerFormSchema,
   registerSchema,
   updateProfileSchema,
-} from '../src';
+} from '../src/schemas';
 
 const validUser = { name: 'Sample User', email: 'User@Example.com', password: 'Passw0rdOk' };
 

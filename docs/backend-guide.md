@@ -10,8 +10,8 @@ src/
   errors/       AppError + subclasses (BadRequest, Unauthorized, Forbidden, NotFound, Conflict…)
   middlewares/  requestId, requestLogger, validate, authenticate, authorize, csrf, rate-limit, errorHandler
   modules/
-    auth/       routes, controller, service, session.repository, token.service, validators, types
-    users/      routes, controller, service, repository, mapper, validators, types
+    auth/       routes, service, session.repository, token.service
+    users/      routes, service, repository
     health/     liveness + readiness
     examples/   demo module (no database)
   routes/       index.ts mounts every module under /api/v1
@@ -25,15 +25,14 @@ src/
 ## The layers
 
 ```text
-Routes → Controllers → Services → Repositories → Database
+Routes → Services → Repositories → Database
 ```
 
-| Layer        | Job                                                    | Must NOT                               |
-| ------------ | ------------------------------------------------------ | -------------------------------------- |
-| Routes       | Map URL + method to middleware and a controller        | Contain logic                          |
-| Controllers  | Read `req`, call one service method, send the response | Touch Prisma or contain business rules |
-| Services     | Business rules; throw `AppError`s; return DTOs         | Know about `req`/`res`                 |
-| Repositories | Prisma queries                                         | Contain business rules                 |
+| Layer        | Job                                                                   | Must NOT                               |
+| ------------ | --------------------------------------------------------------------- | -------------------------------------- |
+| Routes       | Middleware, then a short handler: read `req`, call a service, respond | Touch Prisma or contain business rules |
+| Services     | Business rules; throw `AppError`s; return DTOs                        | Know about `req`/`res`                 |
+| Repositories | Prisma queries and the record types they return                       | Contain business rules                 |
 
 Services receive their dependencies as arguments (`createUserService({ users })`), so unit tests can pass in-memory fakes.
 
@@ -41,7 +40,7 @@ Services receive their dependencies as arguments (`createUserService({ users })`
 
 1. **Schema** (`packages/database/prisma/schema.prisma`): add a model, then `npm run db:migrate -- --name add_projects`. See [database-guide.md](database-guide.md).
 2. **Contracts** (`packages/shared/src/types/project.ts`): `export interface ProjectDto { id: string; name: string; createdAt: string }` and export it from `types/index.ts`.
-3. **Validation** (`packages/validation/src/projects.ts`): `export const createProjectSchema = z.strictObject({ name: z.string().trim().min(1).max(100) })` and export it.
+3. **Validation** (`packages/shared/src/schemas/projects.ts`): `export const createProjectSchema = z.strictObject({ name: z.string().trim().min(1).max(100) })` and export it.
 4. **Module files** in `apps/api/src/modules/projects/`:
 
    ```ts
@@ -63,21 +62,17 @@ Services receive their dependencies as arguments (`createUserService({ users })`
      };
    }
 
-   // projects.controller.ts
-   export function createProjectController(service: ProjectService) {
-     return {
-       async create(req: Request<ParamsDictionary, unknown, CreateProjectInput>, res: Response) {
-         sendSuccess(res, await service.create(req.auth!.userId, req.body), 201);
-       },
-     };
-   }
-
    // projects.routes.ts
    export function createProjectRouter({ projectService, tokens }) {
      const router = Router();
-     const controller = createProjectController(projectService);
      router.use(authenticate(tokens));
-     router.post('/', validate({ body: createProjectSchema }), controller.create);
+     router.post(
+       '/',
+       validate({ body: createProjectSchema }),
+       async (req: Request<ParamsDictionary, unknown, CreateProjectInput>, res: Response) => {
+         sendSuccess(res, await projectService.create(req.auth!.userId, req.body), 201);
+       },
+     );
      return router;
    }
    ```
@@ -89,7 +84,7 @@ Services receive their dependencies as arguments (`createUserService({ users })`
 ## Validation
 
 - **Bodies**: `validate({ body: schema })` parses `req.body` and replaces it with the typed result; invalid input → `400 VALIDATION_ERROR` with field `details`.
-- **Query strings**: parse in the controller: `const query = listUsersQuerySchema.parse(req.query)`. A `ZodError` also becomes a 400. (Express 5 query typing makes this the cleanest typed option.)
+- **Query strings**: parse in the route handler: `const query = listUsersQuerySchema.parse(req.query)`. A `ZodError` also becomes a 400. (Express 5 query typing makes this the cleanest typed option.)
 
 ## Errors
 

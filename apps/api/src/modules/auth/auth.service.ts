@@ -1,15 +1,23 @@
 import { randomUUID } from 'node:crypto';
-import { ERROR_CODES, ROLES } from '@repo/shared';
+import {
+  ERROR_CODES,
+  ROLES,
+  type AuthResponseDto,
+  type LoginInput,
+  type RegisterInput,
+} from '@repo/shared';
 import { ConflictError, ForbiddenError, UnauthorizedError } from '../../errors';
 import { sha256 } from '../../utils/crypto';
 import type { PasswordHasher } from '../../utils/password';
-import { toUserDto } from '../users/users.mapper';
-import type { UserRepository } from '../users/users.repository';
-import type { UserRecord } from '../users/users.types';
-import type { AuthResult, SessionContext } from './auth.types';
-import type { LoginInput, RegisterInput } from './auth.validators';
-import type { SessionRepository } from './session.repository';
+import type { UserRecord, UserRepository } from '../users/users.repository';
+import { toUserDto } from '../users/users.service';
+import type { SessionContext, SessionRepository } from './session.repository';
 import type { TokenService } from './token.service';
+
+/** What the service returns: the public DTO plus the refresh token for the cookie. */
+export interface AuthResult extends AuthResponseDto {
+  refreshToken: string;
+}
 
 /**
  * A rotated refresh token presented again within this window is treated as a

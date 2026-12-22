@@ -2,20 +2,55 @@ import {
   buildPaginationMeta,
   toSkipTake,
   type AffectedAreaDto,
+  type CreateAreaInput,
+  type CreateDisasterInput,
+  type ListDisastersQuery,
+  type UpdateAreaInput,
+  type UpdateDisasterInput,
   type DisasterDetailDto,
   type DisasterDto,
   type Paginated,
 } from '@repo/shared';
 import { NotFoundError, ValidationError } from '../../errors';
-import { toAreaDto, toDisasterDetailDto, toDisasterDto } from './disasters.mapper';
-import type { DisasterRepository } from './disasters.repository';
-import type {
-  CreateAreaInput,
-  CreateDisasterInput,
-  ListDisastersQuery,
-  UpdateAreaInput,
-  UpdateDisasterInput,
-} from './disasters.validators';
+import type { AreaRecord, DisasterRecord, DisasterRepository } from './disasters.repository';
+
+export function toDisasterDto(d: DisasterRecord): DisasterDto {
+  return {
+    id: d.id,
+    name: d.name,
+    type: d.type,
+    description: d.description,
+    severity: d.severity,
+    startDate: d.startDate.toISOString(),
+    endDate: d.endDate?.toISOString() ?? null,
+    status: d.status,
+    createdById: d.createdById,
+    createdAt: d.createdAt.toISOString(),
+    updatedAt: d.updatedAt.toISOString(),
+  };
+}
+
+export function toAreaDto(a: AreaRecord): AffectedAreaDto {
+  return {
+    id: a.id,
+    disasterId: a.disasterId,
+    name: a.name,
+    district: a.district,
+    state: a.state,
+    latitude: a.latitude,
+    longitude: a.longitude,
+    severity: a.severity,
+    affectedPopulation: a.affectedPopulation,
+    radiusKm: a.radiusKm,
+    description: a.description,
+    createdAt: a.createdAt.toISOString(),
+    updatedAt: a.updatedAt.toISOString(),
+  };
+}
+
+export function toDisasterDetailDto(d: DisasterRecord, areas: AreaRecord[]): DisasterDetailDto {
+  return { ...toDisasterDto(d), areas: areas.map(toAreaDto) };
+}
 
 export interface DisasterService {
   list(query: ListDisastersQuery): Promise<Paginated<DisasterDto>>;

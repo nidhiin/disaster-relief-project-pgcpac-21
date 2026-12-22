@@ -7,7 +7,7 @@ import {
   listCampsQuerySchema,
   updateDisasterSchema,
   updateOccupancySchema,
-} from '../src';
+} from '../src/schemas';
 
 describe('coordinates', () => {
   it('accepts 28.6 and rejects latitude 91', () => {

@@ -1,7 +1,7 @@
 import { ALL_ROLES, API_PREFIX } from '@repo/shared';
 import { bearer, errorResponse, json, paginationParams, ref, success } from './openapi-helpers';
 import { reliefPaths, reliefSchemas, reliefTags } from './relief-openapi';
-import { loginSchema, registerSchema, updateProfileSchema, z } from '@repo/validation';
+import { loginSchema, registerSchema, updateProfileSchema, z } from '@repo/shared';
 
 /**
  * OpenAPI 3.1 document. Request body schemas are generated from the SAME Zod

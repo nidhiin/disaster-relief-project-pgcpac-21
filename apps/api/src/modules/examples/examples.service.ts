@@ -1,6 +1,11 @@
-import { buildPaginationMeta, toSkipTake, type ExampleItemDto, type Paginated } from '@repo/shared';
+import {
+  buildPaginationMeta,
+  toSkipTake,
+  type ExampleItemDto,
+  type ListExamplesQuery,
+  type Paginated,
+} from '@repo/shared';
 import { EXAMPLE_ITEMS } from './examples.data';
-import type { ListExamplesQuery } from './examples.validators';
 
 export interface ExampleService {
   list(query: ListExamplesQuery): Paginated<ExampleItemDto>;

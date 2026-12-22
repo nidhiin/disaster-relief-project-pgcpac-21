@@ -16,7 +16,7 @@ docs: explain shadow database
 chore(deps): bump prisma to 7.11
 ```
 
-Scopes: `web`, `api`, `ui`, `shared`, `validation`, `database`, `ci`, `deps`.
+Scopes: `web`, `api`, `ui`, `shared`, `database`, `ci`, `deps`.
 
 ## Daily routine
 
@@ -41,7 +41,7 @@ gh pr create --fill         # or use the GitHub UI
 ## Working together
 
 - **Migrations**: if two branches add migrations, the second one to merge must rebase, then run `npm run db:migrate` locally to check the order. Never edit a merged migration.
-- **Shared packages**: changing `@repo/shared` or `@repo/validation` affects both apps; Turborepo's typecheck catches broken consumers.
+- **Shared packages**: changing `@repo/shared` affects both apps; Turborepo's typecheck catches broken consumers.
 - **Lockfile conflicts**: take `main`'s version, then run `npm install` and commit the result.
 - **Env vars**: add new variables to the `.env.example` files in the same PR and mention them in the description.
 

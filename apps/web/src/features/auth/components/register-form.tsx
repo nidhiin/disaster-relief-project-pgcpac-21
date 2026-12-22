@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { PASSWORD_RULES } from '@repo/shared';
-import { registerFormSchema, type RegisterFormInput, type RegisterInput } from '@repo/validation';
+import { registerFormSchema, type RegisterFormInput, type RegisterInput } from '@repo/shared';
 import { Alert, AlertDescription } from '@repo/ui/components/alert';
 import { Button } from '@repo/ui/components/button';
 import { FieldGroup } from '@repo/ui/components/field';

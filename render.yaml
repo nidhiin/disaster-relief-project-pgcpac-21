@@ -23,7 +23,6 @@ services:
         - apps/api/**
         - packages/database/**
         - packages/shared/**
-        - packages/validation/**
         - package.json
         - package-lock.json
         - render.yaml

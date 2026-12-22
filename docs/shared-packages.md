@@ -17,7 +17,7 @@ Safe in **browsers and Node.js** (no Node APIs, no secrets).
 
 **DTOs are the API contract.** They are written by hand and never re-export Prisma models, so database changes cannot silently change the API.
 
-## `@repo/validation`: Zod schemas
+## `@repo/shared`: Zod schemas (`src/schemas`)
 
 One schema validates on both sides: the web form (`zodResolver(schema)`) and the API (`validate({ body: schema })`).
 
@@ -32,7 +32,7 @@ One schema validates on both sides: the web form (`zodResolver(schema)`) and the
 ### Create a shared schema
 
 ```ts
-// packages/validation/src/projects.ts
+// packages/shared/src/schemas/projects.ts
 import { z } from 'zod';
 
 export const createProjectSchema = z.strictObject({
@@ -43,7 +43,7 @@ export const createProjectSchema = z.strictObject({
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
 ```
 
-Export it from `src/index.ts`, add tests in `tests/`, then use it in the API route and the web form. Tips:
+Export it from `src/schemas/index.ts`, add tests in `tests/`, then use it in the API route and the web form. Tips:
 
 - Use `z.strictObject` for request bodies so unknown fields (like `role`) are rejected.
 - Normalise input in the schema (`.trim()`, `.toLowerCase()`), so every consumer gets clean data.

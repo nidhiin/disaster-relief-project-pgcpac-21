@@ -8,14 +8,7 @@ import { dirname, relative, resolve, sep } from 'node:path';
  * Fixed files are re-staged automatically by lint-staged. The commit fails if ESLint
  * finds an error it cannot fix.
  */
-const WORKSPACES = [
-  'apps/api',
-  'apps/web',
-  'packages/database',
-  'packages/shared',
-  'packages/ui',
-  'packages/validation',
-];
+const WORKSPACES = ['apps/api', 'apps/web', 'packages/database', 'packages/shared', 'packages/ui'];
 const quote = (file) => `"${file}"`;
 
 function workspaceOf(file) {

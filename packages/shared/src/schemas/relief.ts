@@ -1,4 +1,4 @@
-import { CAMP_STATUSES, DISASTER_STATUSES, DISASTER_TYPES, SEVERITIES } from '@repo/shared';
+import { CAMP_STATUSES, DISASTER_STATUSES, DISASTER_TYPES, SEVERITIES } from '../constants';
 import { z } from 'zod';
 import { nameSchema, paginationSchema } from './common';
 

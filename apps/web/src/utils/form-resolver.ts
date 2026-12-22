@@ -1,5 +1,5 @@
 import type { FieldErrors, FieldValues, Resolver } from 'react-hook-form';
-import type { z } from '@repo/validation';
+import type { z } from '@repo/shared';
 
 /** Form inputs give strings; the shared schemas want numbers. These turn "" into undefined. */
 export const blank = (value: string): string | undefined => value.trim() || undefined;

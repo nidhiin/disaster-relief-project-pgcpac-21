@@ -17,7 +17,6 @@
     "@hookform/resolvers": "^7.0.13",
     "@repo/shared": "*",
     "@repo/ui": "*",
-    "@repo/validation": "*",
     "axios": "^1.22.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.90.0",

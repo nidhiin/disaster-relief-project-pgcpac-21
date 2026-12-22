@@ -1,4 +1,4 @@
-import { ALL_ROLES, type Role } from '@repo/shared';
+import { ALL_ROLES, type Role } from '../constants';
 import { z } from 'zod';
 import { emailSchema, nameSchema, paginationSchema } from './common';
 

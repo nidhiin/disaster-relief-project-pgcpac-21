@@ -1,4 +1,4 @@
-import { z } from '@repo/validation';
+import { z } from '@repo/shared';
 
 /**
  * Browser environment (only VITE_* variables are exposed by Vite).

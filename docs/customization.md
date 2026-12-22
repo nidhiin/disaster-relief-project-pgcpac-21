@@ -40,7 +40,7 @@ The remaining examples are in the API and shared packages.
 
 **Shared**
 
-- Remove `ExampleItemDto` (`packages/shared/src/types/example.ts`, keep the health DTOs) and the example schemas in `packages/validation/src/examples.ts`.
+- Remove `ExampleItemDto` (`packages/shared/src/types/example.ts`, keep the health DTOs) and the example schemas in `packages/shared/src/schemas/examples.ts`.
 
 Run `npm run check` afterwards: TypeScript will point at anything you missed.
 

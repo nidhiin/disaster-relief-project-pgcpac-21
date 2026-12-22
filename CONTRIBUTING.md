@@ -28,9 +28,9 @@ More detail: [docs/git-workflow.md](docs/git-workflow.md).
 
 ## Rules of thumb
 
-- **Validation** lives in `@repo/validation`, **API contracts/types** in `@repo/shared`. Never duplicate them.
+- **Validation schemas and API contracts/types** live in `@repo/shared`. Never duplicate them.
 - `@repo/database` is **server-only**. Map Prisma models to DTOs before returning them.
-- Keep controllers thin; business logic belongs in services; queries in repositories.
+- Keep route handlers thin; business logic belongs in services; queries in repositories.
 - Every database change needs a migration (`npm run db:migrate -- --name <change>`).
 - Add or update tests with every behaviour change.
 - Never commit `.env` files, secrets or real personal data. Never log passwords or tokens.

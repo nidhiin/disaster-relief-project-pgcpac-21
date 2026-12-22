@@ -12,7 +12,7 @@ import type {
   createDisasterSchema,
   updateAreaSchema,
   updateDisasterSchema,
-} from '@repo/validation';
+} from '@repo/shared';
 import { http } from './http';
 
 export type DisasterBody = z.input<typeof createDisasterSchema>;

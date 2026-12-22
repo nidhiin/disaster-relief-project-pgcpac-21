@@ -1,5 +1,5 @@
 import type { ApiSuccess, AuthResponseDto } from '@repo/shared';
-import type { LoginInput, RegisterInput } from '@repo/validation';
+import type { LoginInput, RegisterInput } from '@repo/shared';
 import { http } from './http';
 import { tokenStore } from './token-store';
 

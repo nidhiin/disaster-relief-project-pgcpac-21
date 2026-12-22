@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import type { CreateSessionData, SessionRecord } from '../../src/modules/auth/auth.types';
+import type { CreateSessionData, SessionRecord } from '../../src/modules/auth/session.repository';
 import type { SessionRepository } from '../../src/modules/auth/session.repository';
 import type { UserRepository } from '../../src/modules/users/users.repository';
 import type { CampRepository } from '../../src/modules/camps/camps.repository';
-import type { CampRecord } from '../../src/modules/camps/camps.types';
+import type { CampRecord } from '../../src/modules/camps/camps.repository';
 import type { DisasterRepository } from '../../src/modules/disasters/disasters.repository';
-import type { AreaRecord, DisasterRecord } from '../../src/modules/disasters/disasters.types';
-import type { UserRecord } from '../../src/modules/users/users.types';
+import type { AreaRecord, DisasterRecord } from '../../src/modules/disasters/disasters.repository';
+import type { UserRecord } from '../../src/modules/users/users.repository';
 
 /** In-memory fakes with the same behaviour as the Prisma repositories. */
 export function createInMemoryUserRepository(initial: UserRecord[] = []) {

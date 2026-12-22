@@ -1,5 +1,5 @@
 import type { ApiPaginated, ApiSuccess, Role, UserDto } from '@repo/shared';
-import type { PaginationInput, UpdateProfileInput } from '@repo/validation';
+import type { PaginationInput, UpdateProfileInput } from '@repo/shared';
 import { http } from './http';
 
 export const usersApi = {

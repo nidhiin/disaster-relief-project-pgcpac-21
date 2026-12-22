@@ -1,11 +1,17 @@
 import { Router } from 'express';
-import { createHealthController } from './health.controller';
+import { sendSuccess } from '../../utils/api-response';
 import type { HealthService } from './health.service';
 
-export function createHealthRouter(deps: { healthService: HealthService }): Router {
+export function createHealthRouter({ healthService }: { healthService: HealthService }): Router {
   const router = Router();
-  const controller = createHealthController(deps.healthService);
-  router.get('/health', controller.health);
-  router.get('/ready', controller.ready);
+  /** Liveness: the process is running. Never touches dependencies. */
+  router.get('/health', (_req, res) => {
+    sendSuccess(res, healthService.liveness());
+  });
+  /** Readiness: dependencies are reachable, so the instance may receive traffic. */
+  router.get('/ready', async (_req, res) => {
+    const result = await healthService.readiness();
+    sendSuccess(res, result, result.status === 'ready' ? 200 : 503);
+  });
   return router;
 }

@@ -4,13 +4,29 @@ import {
   ROLES,
   toSkipTake,
   type Paginated,
+  type ListUsersQuery,
   type Role,
+  type UpdateProfileInput,
   type UserDto,
 } from '@repo/shared';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../errors';
-import { toUserDto } from './users.mapper';
-import type { UserRepository } from './users.repository';
-import type { ListUsersQuery, UpdateProfileInput } from './users.validators';
+import type { UserRecord, UserRepository } from './users.repository';
+
+/**
+ * Converts a database record into the public DTO. Fields are copied
+ * explicitly (allow-list) so new secret columns can never leak by accident.
+ */
+export function toUserDto(user: UserRecord): UserDto {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    roles: user.roles,
+    isActive: user.isActive,
+    createdAt: user.createdAt.toISOString(),
+    updatedAt: user.updatedAt.toISOString(),
+  };
+}
 
 export interface UserService {
   getProfile(userId: string): Promise<UserDto>;

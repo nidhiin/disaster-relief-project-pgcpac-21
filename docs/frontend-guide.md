@@ -91,7 +91,7 @@ The `http` client automatically adds the access token, sends the CSRF header and
 
 ## Forms
 
-Use react-hook-form with a schema from `@repo/validation` and the field components in `src/components/form/form-fields.tsx`:
+Use react-hook-form with a schema from `@repo/shared` and the field components in `src/components/form/form-fields.tsx`:
 
 ```tsx
 const form = useForm<UpdateProfileInput>({

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { updateProfileSchema, type UpdateProfileInput } from '@repo/validation';
+import { updateProfileSchema, type UpdateProfileInput } from '@repo/shared';
 import { Badge } from '@repo/ui/components/badge';
 import { Button } from '@repo/ui/components/button';
 import {

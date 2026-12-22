@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { DISASTER_STATUSES, DISASTER_TYPES, SEVERITIES, type DisasterDto } from '@repo/shared';
-import { createDisasterSchema, updateDisasterSchema } from '@repo/validation';
+import { createDisasterSchema, updateDisasterSchema } from '@repo/shared';
 import { Button } from '@repo/ui/components/button';
 import {
   Dialog,

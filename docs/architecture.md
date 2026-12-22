@@ -6,13 +6,13 @@
 ┌──────────────────────────── Browser ────────────────────────────┐
 │  apps/web (React + Vite)                                         │
 │  pages → features → services (Axios)                             │
-│        uses @repo/ui · @repo/validation · @repo/shared           │
+│        uses @repo/ui · @repo/shared                              │
 └────────────────────────────────┬─────────────────────────────────┘
                                  │ REST /api/v1 (JSON)
 ┌────────────────────────────────▼─────────────────────────────────┐
 │  apps/api (Express 5)                                            │
-│  middleware → routes → controllers → services → repositories     │
-│        uses @repo/validation · @repo/shared · @repo/database     │
+│  middleware → routes → services → repositories                   │
+│        uses @repo/shared · @repo/database                        │
 └────────────────────────────────┬─────────────────────────────────┘
                                 │ Prisma Client (MariaDB driver adapter)
                         ┌───────▼───────┐
@@ -24,10 +24,8 @@
 
 ```text
 web  ──► @repo/ui ──► (react, radix-ui, tailwind)
- │  └──► @repo/validation ──► @repo/shared
- └─────► @repo/shared
-api ───► @repo/validation ──► @repo/shared
- │  └──► @repo/database ──► (prisma client)
+ └─────► @repo/shared ──► zod
+api ───► @repo/database ──► (prisma client)
  └─────► @repo/shared
 all ───► @repo/typescript-config, @repo/eslint-config (dev only)
 ```
@@ -35,8 +33,7 @@ all ───► @repo/typescript-config, @repo/eslint-config (dev only)
 Rules that keep this graph clean (no cycles):
 
 - `@repo/shared` depends on nothing internal and is safe in browsers and Node.js.
-- `@repo/validation` depends only on `@repo/shared` and `zod`.
-- `@repo/database` is **server-only** and is never imported by `web`, `shared`, `validation` or `ui`.
+- `@repo/database` is **server-only** and is never imported by `web`, `shared` or `ui`.
 - `@repo/ui` knows nothing about the API.
 
 ## Backend request flow
@@ -48,14 +45,14 @@ request
   → helmet, cors, json body (100 kB limit), cookieParser
   → /api/v1 router
       → [rate limit] → [csrf] → [authenticate] → [authorize] → [validate]
-      → controller   (thin: read request, call service, send response)
+      → route handler (thin: read request, call service, send response)
       → service      (business rules, throws AppError subclasses)
       → repository   (Prisma queries only)
   → notFound
   → errorHandler     (the ONLY place that formats errors)
 ```
 
-Feature modules (`apps/api/src/modules/<feature>`) keep routes, controller, service, repository, validators and types together. `src/container.ts` is the composition root that wires repositories into services; tests build the same container with in-memory fakes.
+Feature modules (`apps/api/src/modules/<feature>`) keep routes, service and repository together. `src/container.ts` is the composition root that wires repositories into services; tests build the same container with in-memory fakes.
 
 ## Frontend structure
 

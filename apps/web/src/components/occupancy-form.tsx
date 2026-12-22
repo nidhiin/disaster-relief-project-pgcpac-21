@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import type { CampDto } from '@repo/shared';
-import { updateOccupancySchema } from '@repo/validation';
+import { updateOccupancySchema } from '@repo/shared';
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
