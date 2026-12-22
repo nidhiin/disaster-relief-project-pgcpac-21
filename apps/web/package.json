@@ -19,7 +19,7 @@
     "@repo/ui": "*",
     "axios": "^1.22.0",
     "leaflet": "^1.9.4",
-    "lucide-react": "^1.90.0",
+    "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
