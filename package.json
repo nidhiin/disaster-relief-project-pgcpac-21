@@ -1,8 +1,8 @@
 {
-  "name": "fullstack-turborepo-template",
+  "name": "disaster-relief-platform",
   "version": "0.1.0",
   "private": true,
-  "description": "A generic, production-oriented full-stack TypeScript monorepo template (Turborepo, React, Express, Prisma, MySQL).",
+  "description": "Disaster Relief Coordination and Resource Tracking Platform (PGCP-AC-021).",
   "license": "MIT",
   "type": "module",
   "packageManager": "npm@11.19.1",

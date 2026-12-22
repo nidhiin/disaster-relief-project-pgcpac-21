@@ -11,10 +11,9 @@ response within 7 days.
 
 ## Supported versions
 
-Only the latest commit on `main` receives fixes. Projects created from this template own their
-own security maintenance: keep dependencies updated (Dependabot is pre-configured).
+Only the latest commit on `main` receives fixes. Keep dependencies updated (Dependabot is pre-configured).
 
-## Security features in this template
+## Security features
 
 See [docs/authentication.md](docs/authentication.md) for details.
 

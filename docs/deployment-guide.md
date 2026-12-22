@@ -1,6 +1,6 @@
 # Deployment guide
 
-The template does not deploy anywhere automatically. It gives you production builds and optional Docker images you can run on any container host or VM.
+The project does not deploy anywhere automatically. It gives you production builds and optional Docker images you can run on any container host or VM.
 
 ## Production builds
 
@@ -76,7 +76,7 @@ location / {
 
 ## Scaling beyond one API instance
 
-The template intentionally runs as a **single instance** (no Redis). To run several instances you will need:
+The app intentionally runs as a **single instance** (no Redis). To run several instances you will need:
 
 1. a shared rate-limit store for `express-rate-limit`,
 2. nothing else: sessions are already in MySQL and access tokens are stateless.

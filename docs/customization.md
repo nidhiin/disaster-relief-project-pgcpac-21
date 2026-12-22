@@ -1,32 +1,4 @@
-# Customization
-
-## Create a project from the template
-
-GitHub UI: **Use this template → Create a new repository**. Or with the GitHub CLI:
-
-```bash
-gh repo create my-app --template <owner>/fullstack-turborepo-template --private --clone
-cd my-app && npm install && npm run setup
-```
-
-## Rename the template
-
-| What                     | Where                                                                                         |
-| ------------------------ | --------------------------------------------------------------------------------------------- |
-| Repository/package name  | root `package.json` → `name`, `description`                                                   |
-| App name shown in the UI | `apps/web/src/config/app.ts` (`APP_NAME`, `APP_DESCRIPTION`), `apps/web/index.html` `<title>` |
-| API docs title           | `apps/api/src/docs/openapi.ts` → `info.title`                                                 |
-| JWT issuer/audience      | `apps/api/.env(.example)` → `JWT_ISSUER`, `JWT_AUDIENCE`                                      |
-| Database names           | root `.env(.example)` → `MYSQL_DATABASE`, `MYSQL_USER`; `apps/api/.env` URLs                  |
-| Docker project name      | root `.env` → `COMPOSE_PROJECT_NAME`                                                          |
-| Postman names            | `postman/*.json`                                                                              |
-| License holder           | `LICENSE`                                                                                     |
-| Theme colours/radius     | `packages/ui/src/styles/globals.css` (or re-theme with the shadcn CLI)                        |
-| Favicon                  | `apps/web/public/favicon.svg`                                                                 |
-
-Search for leftovers: `git grep -n "Full-Stack Template\|fullstack-template"`.
-
-Keeping the `@repo/*` namespace is fine (it is private). To change it, replace `@repo/` everywhere (including `components.json` and tsconfig `paths`), then run `npm install`.
+# Extending the project
 
 ## Remove the examples
 

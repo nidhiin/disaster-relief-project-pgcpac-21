@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Full-Stack Template API",
+    "name": "Disaster Relief API",
     "description": "All REST endpoints. Select the \"Local development\" environment, run **Auth \u2192 Login** (or Register) first: the access token is saved automatically and the refresh-token cookie is kept by Postman's cookie jar.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

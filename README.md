@@ -1,12 +1,12 @@
-# Full-Stack Turborepo Template
+# Disaster Relief Coordination and Resource Tracking Platform
 
-A reusable, production-oriented **full-stack TypeScript monorepo**. It is a starting point, not an application: it contains no business logic, only the foundations every app needs, plus small demos you can delete.
+Records disasters and the areas they affect, and tracks relief camps and how full they are. PGCP-AC-021 project, built as a full-stack TypeScript monorepo.
 
 | Layer    | Technology                                                                                           |
 | -------- | ---------------------------------------------------------------------------------------------------- |
 | Monorepo | Turborepo, npm workspaces, strict TypeScript, ESLint, Prettier                                       |
 | Web      | React 19, Vite, React Router, Tailwind CSS v4, **shadcn/ui** (60 components), Axios, react-hook-form |
-| Demos    | Leaflet + OpenStreetMap, Recharts                                                                    |
+| Maps     | Leaflet + OpenStreetMap, Recharts                                                                    |
 | API      | Node.js 24, Express 5, Zod, Helmet, CORS, rate limiting, pino logging, OpenAPI + Swagger UI          |
 | Auth     | JWT access tokens (memory) + rotating refresh tokens (HttpOnly cookie), bcrypt, RBAC                 |
 | Database | MySQL 8.4, Prisma ORM 7 (migrations + seed)                                                          |
@@ -100,15 +100,8 @@ docker/                MySQL init script for Docker Compose
 | [Testing guide](docs/testing-guide.md)       | Unit, component and integration tests                    |
 | [Git workflow](docs/git-workflow.md)         | Branches, commits, reviews, collaboration                |
 | [Deployment guide](docs/deployment-guide.md) | Docker images, production configuration                  |
-| [Customization](docs/customization.md)       | Rename the template, remove examples, add apps/packages  |
+| [Customization](docs/customization.md)       | Remove examples, add apps, packages and roles            |
 | [Troubleshooting](docs/troubleshooting.md)   | Common problems and fixes                                |
-
-## Using this template
-
-1. On GitHub click **Use this template → Create a new repository** (or run
-   `gh repo create my-app --template <owner>/fullstack-turborepo-template --clone`).
-2. Follow [Quick start](#quick-start).
-3. Rename and trim it with [docs/customization.md](docs/customization.md).
 
 ## License
 

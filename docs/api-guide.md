@@ -94,7 +94,7 @@ curl -b cookies.txt -c cookies.txt -X POST -H 'X-Requested-With: XMLHttpRequest'
 ## Test the API with Postman
 
 1. Open Postman → **Import** → select both files in `postman/`:
-   - `fullstack-template.postman_collection.json`
+   - `disaster-relief.postman_collection.json`
    - `local.postman_environment.json`
 2. Select the **Local development** environment (top right) and set `password` to your `SEED_ADMIN_PASSWORD` (from `apps/api/.env`).
 3. Run **Auth → Login**. A test script saves `accessToken` into a collection variable; every other request uses it automatically (collection-level Bearer auth).

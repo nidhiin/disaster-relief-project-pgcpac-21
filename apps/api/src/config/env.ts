@@ -24,8 +24,8 @@ const envSchema = z
       .min(32, { error: 'JWT_REFRESH_SECRET must be at least 32 characters' }),
     JWT_ACCESS_EXPIRY: duration.default('15m'),
     JWT_REFRESH_EXPIRY: duration.default('7d'),
-    JWT_ISSUER: z.string().min(1).default('fullstack-template-api'),
-    JWT_AUDIENCE: z.string().min(1).default('fullstack-template-web'),
+    JWT_ISSUER: z.string().min(1).default('disaster-relief-api'),
+    JWT_AUDIENCE: z.string().min(1).default('disaster-relief-web'),
 
     CORS_ORIGIN: z
       .string()

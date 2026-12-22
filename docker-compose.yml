@@ -5,7 +5,7 @@
 #   npm run db:down  → stop it (data is kept in the named volume)
 #
 # Values come from the root .env file (created by `npm run setup`).
-name: ${COMPOSE_PROJECT_NAME:-fullstack-template}
+name: ${COMPOSE_PROJECT_NAME:-disaster-relief}
 
 services:
   mysql:

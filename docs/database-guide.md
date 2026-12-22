@@ -117,4 +117,4 @@ Changing `MYSQL_*` values in `.env` has no effect on an existing volume; recreat
 
 - Run `npm run db:deploy` (with the production `DATABASE_URL`) before starting a new API version.
 - Use a dedicated database user with only the privileges the app needs.
-- Back up your database; this template does not include backups.
+- Back up your database; this project does not include backups.

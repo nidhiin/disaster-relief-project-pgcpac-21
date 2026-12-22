@@ -1,4 +1,4 @@
-/** App-wide constants. Rename the template here. */
-export const APP_NAME = 'Full-Stack Template';
+/** App-wide constants. */
+export const APP_NAME = 'Disaster Relief';
 export const APP_DESCRIPTION =
-  'A reusable TypeScript foundation: React, Express, Prisma and MySQL.';
+  'Coordinate disasters, affected areas and relief camps in one place.';

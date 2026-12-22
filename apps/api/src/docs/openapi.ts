@@ -28,10 +28,10 @@ export function createOpenApiDocument(serverUrl: string) {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Full-Stack Template API',
+      title: 'Disaster Relief API',
       version: '1.0.0',
       description:
-        'Generic REST API. Authenticate with `POST /auth/login`, then click **Authorize** and paste the `accessToken`.',
+        'REST API for disasters, affected areas and relief camps. Authenticate with `POST /auth/login`, then click **Authorize** and paste the `accessToken`.',
     },
     servers: [{ url: `${serverUrl}${API_PREFIX}` }],
     tags: [
