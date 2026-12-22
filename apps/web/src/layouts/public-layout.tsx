@@ -11,10 +11,12 @@ export function PublicLayout() {
   const { status } = useAuth();
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="border-b">
+      <header className="border-b bg-background">
         <nav aria-label="Main" className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
           <Link to={PATHS.home} className="flex items-center gap-2 font-semibold">
-            <BoxesIcon className="size-5" aria-hidden="true" />
+            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <BoxesIcon className="size-4" aria-hidden="true" />
+            </span>
             {APP_NAME}
           </Link>
           <div className="ml-auto flex items-center gap-2">

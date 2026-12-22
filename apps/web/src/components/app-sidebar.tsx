@@ -30,7 +30,7 @@ export function AppSidebar() {
   })).filter((group) => group.items.length > 0);
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>

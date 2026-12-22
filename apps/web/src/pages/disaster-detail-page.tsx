@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ROLES, type AffectedAreaDto } from '@repo/shared';
-import { Badge } from '@repo/ui/components/badge';
 import { Button } from '@repo/ui/components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/card';
 import {
@@ -18,6 +17,9 @@ import { AreaFormDialog } from '@/components/area-form-dialog';
 import { DisasterFormDialog } from '@/components/disaster-form-dialog';
 import { PageHeader } from '@/components/page-header';
 import { ReliefMap } from '@/components/relief-map';
+import { StatTile } from '@/components/stat-tile';
+import { DisasterStatusBadge, SeverityBadge } from '@/components/status-badge';
+import { humanise } from '@/utils/humanise';
 import { useAuth } from '@/contexts/auth-context';
 import { useAsync } from '@/hooks/use-async';
 import { useDocumentTitle } from '@/hooks/use-document-title';
@@ -75,23 +77,34 @@ export function DisasterDetailPage() {
         }
       />
 
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatTile label="Affected areas" value={disaster.areas.length} />
+        <StatTile
+          label="People affected"
+          value={disaster.areas
+            .reduce((sum, a) => sum + (a.affectedPopulation ?? 0), 0)
+            .toLocaleString()}
+        />
+        <StatTile label="Relief camps" value={camps?.meta.pagination.totalItems ?? '-'} />
+      </div>
+
       <Card>
         <CardContent>
           <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <dt className="text-muted-foreground">Type</dt>
-              <dd>{disaster.type}</dd>
+              <dd>{humanise(disaster.type)}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Severity</dt>
-              <dd>{disaster.severity ?? '-'}</dd>
+              <dd>
+                <SeverityBadge severity={disaster.severity} />
+              </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Status</dt>
               <dd>
-                <Badge variant={disaster.status === 'ACTIVE' ? 'default' : 'secondary'}>
-                  {disaster.status}
-                </Badge>
+                <DisasterStatusBadge status={disaster.status} />
               </dd>
             </div>
             <div>
@@ -175,7 +188,9 @@ export function DisasterDetailPage() {
                     <TableCell className="pl-4 font-medium">{a.name}</TableCell>
                     <TableCell>{a.district ?? '-'}</TableCell>
                     <TableCell>{a.state ?? '-'}</TableCell>
-                    <TableCell>{a.severity ?? '-'}</TableCell>
+                    <TableCell>
+                      <SeverityBadge severity={a.severity} />
+                    </TableCell>
                     <TableCell>{a.affectedPopulation ?? '-'}</TableCell>
                     <TableCell>
                       {a.latitude}, {a.longitude}

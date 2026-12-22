@@ -1,6 +1,8 @@
 import { SearchIcon, UsersIcon } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import type { UserDto } from '@repo/shared';
+import { getInitials } from '@repo/shared';
+import { Avatar, AvatarFallback } from '@repo/ui/components/avatar';
 import { Button } from '@repo/ui/components/button';
 import { Badge } from '@repo/ui/components/badge';
 import { Card, CardContent } from '@repo/ui/components/card';
@@ -25,6 +27,7 @@ import { ErrorState } from '@repo/ui/composites/error-state';
 import { LoadingState } from '@repo/ui/composites/loading-state';
 import { EditRolesDialog } from '@/components/edit-roles-dialog';
 import { PageHeader } from '@/components/page-header';
+import { humanise } from '@/utils/humanise';
 import { useAsync } from '@/hooks/use-async';
 import { parsePage, useQueryParams } from '@/hooks/use-query-params';
 import { useDocumentTitle } from '@/hooks/use-document-title';
@@ -101,20 +104,33 @@ export function AdminUsersPage() {
                 <TableBody>
                   {data.data.map((u) => (
                     <TableRow key={u.id}>
-                      <TableCell className="pl-4 font-medium">{u.name}</TableCell>
+                      <TableCell className="pl-4 font-medium">
+                        <div className="flex items-center gap-2.5">
+                          <Avatar className="size-8" aria-hidden="true">
+                            <AvatarFallback className="text-xs">
+                              {getInitials(u.name)}
+                            </AvatarFallback>
+                          </Avatar>
+                          {u.name}
+                        </div>
+                      </TableCell>
                       <TableCell>{u.email}</TableCell>
                       <TableCell>
                         {u.roles.map((role) => (
                           <Badge
                             key={role}
-                            variant={role === 'ADMIN' ? 'default' : 'secondary'}
+                            variant={role === 'ADMIN' ? 'info' : 'neutral'}
                             className="mr-1"
                           >
-                            {role}
+                            {humanise(role)}
                           </Badge>
                         ))}
                       </TableCell>
-                      <TableCell>{u.isActive ? 'Active' : 'Disabled'}</TableCell>
+                      <TableCell>
+                        <Badge variant={u.isActive ? 'success' : 'neutral'}>
+                          {u.isActive ? 'Active' : 'Disabled'}
+                        </Badge>
+                      </TableCell>
                       <TableCell>
                         <Button
                           variant="outline"

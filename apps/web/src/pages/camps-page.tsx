@@ -2,9 +2,7 @@ import { SearchIcon, TentIcon } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { Link } from 'react-router';
 import { CAMP_STATUSES, ROLES } from '@repo/shared';
-import { Badge } from '@repo/ui/components/badge';
 import { Button } from '@repo/ui/components/button';
-import { Card, CardContent } from '@repo/ui/components/card';
 import {
   Empty,
   EmptyDescription,
@@ -13,20 +11,14 @@ import {
   EmptyTitle,
 } from '@repo/ui/components/empty';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@repo/ui/components/input-group';
-import { NativeSelect, NativeSelectOption } from '@repo/ui/components/native-select';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@repo/ui/components/table';
 import { DataPagination } from '@repo/ui/composites/data-pagination';
 import { ErrorState } from '@repo/ui/composites/error-state';
 import { LoadingState } from '@repo/ui/composites/loading-state';
 import { CampFormDialog } from '@/components/camp-form-dialog';
+import { OccupancyBar } from '@/components/occupancy-bar';
 import { PageHeader } from '@/components/page-header';
+import { CampStatusBadge } from '@/components/status-badge';
+import { FilteredSummary, StatusPills } from '@/components/status-pills';
 import { useAuth } from '@/contexts/auth-context';
 import { useAsync } from '@/hooks/use-async';
 import { useDocumentTitle } from '@/hooks/use-document-title';
@@ -76,7 +68,7 @@ export function CampsPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         <InputGroup className="max-w-sm">
           <InputGroupInput
             aria-label="Search camps"
@@ -90,21 +82,25 @@ export function CampsPage() {
             <SearchIcon />
           </InputGroupAddon>
         </InputGroup>
-        <NativeSelect
-          aria-label="Status"
+        <StatusPills
+          label="Status"
+          values={CAMP_STATUSES}
           value={query.status}
-          onChange={(e) => {
-            setQuery({ status: e.target.value, page: '1' });
+          onChange={(status) => {
+            setQuery({ status, page: '1' });
           }}
-        >
-          <NativeSelectOption value="">All statuses</NativeSelectOption>
-          {CAMP_STATUSES.map((s) => (
-            <NativeSelectOption key={s} value={s}>
-              {s}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+        />
       </div>
+
+      {data && (query.search || query.status) ? (
+        <FilteredSummary
+          count={data.meta.pagination.totalItems}
+          nouns={['camp', 'camps']}
+          onClear={() => {
+            setQuery({ search: '', status: '', page: '1' });
+          }}
+        />
+      ) : null}
 
       {error ? (
         <ErrorState message={error.message} onRetry={reload} />
@@ -122,46 +118,51 @@ export function CampsPage() {
         </Empty>
       ) : data ? (
         <>
-          <Card className="py-0">
-            <CardContent className="px-0">
-              <Table aria-busy={isLoading}>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="pl-4">Camp</TableHead>
-                    <TableHead>Disaster / area</TableHead>
-                    <TableHead>Manager</TableHead>
-                    <TableHead>Occupancy</TableHead>
-                    <TableHead>Free places</TableHead>
-                    <TableHead className="pr-4">Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.data.map((c) => (
-                    <TableRow key={c.id}>
-                      <TableCell className="pl-4 font-medium">
-                        <Link className="hover:underline" to={`${PATHS.camps}/${c.id}`}>
-                          {c.name}
-                        </Link>
-                      </TableCell>
-                      <TableCell>
-                        {c.disasterName} / {c.areaName}
-                      </TableCell>
-                      <TableCell>{c.managerName}</TableCell>
-                      <TableCell>
-                        {c.currentOccupancy} / {c.capacity}
-                      </TableCell>
-                      <TableCell>{c.availablePlaces}</TableCell>
-                      <TableCell className="pr-4">
-                        <Badge variant={c.status === 'ACTIVE' ? 'default' : 'secondary'}>
-                          {c.status}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+          <ul
+            aria-label="Relief camps"
+            aria-busy={isLoading}
+            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+          >
+            {data.data.map((c) => (
+              <li
+                key={c.id}
+                className="relative flex flex-col gap-4 rounded-xl border bg-card p-4 transition-shadow focus-within:ring-[3px] focus-within:ring-ring/50 hover:shadow-md"
+              >
+                <div className="flex items-start gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-muted text-primary-muted-foreground"
+                  >
+                    <TentIcon className="size-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      to={`${PATHS.camps}/${c.id}`}
+                      className="block truncate font-semibold outline-none after:absolute after:inset-0 after:rounded-xl"
+                    >
+                      {c.name}
+                    </Link>
+                    <p className="truncate text-sm text-muted-foreground">
+                      {c.disasterName} / {c.areaName}
+                    </p>
+                  </div>
+                  <CampStatusBadge status={c.status} />
+                </div>
+                <div className="space-y-1.5">
+                  <div className="flex justify-between gap-2 text-sm tabular-nums">
+                    <span>
+                      {c.currentOccupancy} / {c.capacity} places used
+                    </span>
+                    <span className="text-muted-foreground">{c.availablePlaces} free</span>
+                  </div>
+                  <OccupancyBar used={c.currentOccupancy} capacity={c.capacity} />
+                </div>
+                <p className="mt-auto border-t pt-3 text-xs text-muted-foreground">
+                  Managed by {c.managerName}
+                </p>
+              </li>
+            ))}
+          </ul>
           <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
             <p className="text-sm text-muted-foreground">
               {data.meta.pagination.totalItems} camps · page {data.meta.pagination.page} of{' '}

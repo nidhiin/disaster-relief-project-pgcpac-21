@@ -10,17 +10,24 @@ import { SiteHeader } from '@/components/site-header';
 export function AppLayout() {
   const location = useLocation();
   return (
-    <SidebarProvider>
+    <SidebarProvider className="h-svh overflow-hidden">
       <AppSidebar />
-      <SidebarInset>
+      {/* A raised panel on the tinted canvas; the screen scrolls inside it. */}
+      <SidebarInset className="min-w-0 overflow-hidden md:peer-data-[variant=inset]:ring-1 md:peer-data-[variant=inset]:ring-border/70">
         <SiteHeader />
-        <div id="main-content" className="flex flex-1 flex-col gap-6 p-4 md:p-6">
-          {/* Reset the boundary when navigating so one broken page doesn't stick. */}
-          <ErrorBoundary key={location.pathname}>
-            <Suspense fallback={<LoadingState />}>
-              <Outlet />
-            </Suspense>
-          </ErrorBoundary>
+        {/* Keyed by path, so each screen starts at the top. */}
+        <div key={location.pathname} className="min-h-0 flex-1 overflow-y-auto">
+          <div
+            id="main-content"
+            className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-8"
+          >
+            {/* Reset the boundary when navigating so one broken page doesn't stick. */}
+            <ErrorBoundary key={location.pathname}>
+              <Suspense fallback={<LoadingState />}>
+                <Outlet />
+              </Suspense>
+            </ErrorBoundary>
+          </div>
         </div>
       </SidebarInset>
     </SidebarProvider>

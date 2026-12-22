@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { ROLES } from '@repo/shared';
-import { Badge } from '@repo/ui/components/badge';
 import { Button } from '@repo/ui/components/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/card';
 import { ErrorState } from '@repo/ui/composites/error-state';
 import { LoadingState } from '@repo/ui/composites/loading-state';
 import { CampFormDialog } from '@/components/camp-form-dialog';
+import { OccupancyBar } from '@/components/occupancy-bar';
 import { OccupancyForm } from '@/components/occupancy-form';
 import { PageHeader } from '@/components/page-header';
 import { ReliefMap } from '@/components/relief-map';
+import { CampStatusBadge } from '@/components/status-badge';
 import { useAuth } from '@/contexts/auth-context';
 import { useAsync } from '@/hooks/use-async';
 import { useDocumentTitle } from '@/hooks/use-document-title';
@@ -111,9 +112,7 @@ export function CampDetailPage() {
               <div>
                 <dt className="text-muted-foreground">Status</dt>
                 <dd>
-                  <Badge variant={camp.status === 'ACTIVE' ? 'default' : 'secondary'}>
-                    {camp.status}
-                  </Badge>
+                  <CampStatusBadge status={camp.status} />
                 </dd>
               </div>
             </dl>
@@ -129,6 +128,7 @@ export function CampDetailPage() {
               <span className="text-2xl font-semibold">{camp.currentOccupancy}</span> of{' '}
               {camp.capacity} places used · {camp.availablePlaces} free
             </p>
+            <OccupancyBar used={camp.currentOccupancy} capacity={camp.capacity} />
             {canUpdateOccupancy ? <OccupancyForm camp={camp} onSaved={reload} /> : null}
           </CardContent>
         </Card>

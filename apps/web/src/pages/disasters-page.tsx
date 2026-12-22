@@ -1,10 +1,24 @@
-import { SearchIcon, SirenIcon } from 'lucide-react';
+import {
+  ActivityIcon,
+  CloudRainIcon,
+  FlameIcon,
+  MountainIcon,
+  SearchIcon,
+  SirenIcon,
+  SunIcon,
+  WindIcon,
+  type LucideIcon,
+} from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { Link } from 'react-router';
-import { DISASTER_STATUSES, DISASTER_TYPES, ROLES, SEVERITIES } from '@repo/shared';
-import { Badge } from '@repo/ui/components/badge';
+import {
+  DISASTER_STATUSES,
+  DISASTER_TYPES,
+  ROLES,
+  SEVERITIES,
+  type DisasterType,
+} from '@repo/shared';
 import { Button } from '@repo/ui/components/button';
-import { Card, CardContent } from '@repo/ui/components/card';
 import {
   Empty,
   EmptyDescription,
@@ -14,19 +28,14 @@ import {
 } from '@repo/ui/components/empty';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@repo/ui/components/input-group';
 import { NativeSelect, NativeSelectOption } from '@repo/ui/components/native-select';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@repo/ui/components/table';
 import { DataPagination } from '@repo/ui/composites/data-pagination';
 import { ErrorState } from '@repo/ui/composites/error-state';
 import { LoadingState } from '@repo/ui/composites/loading-state';
 import { DisasterFormDialog } from '@/components/disaster-form-dialog';
 import { PageHeader } from '@/components/page-header';
+import { DisasterStatusBadge, SeverityBadge } from '@/components/status-badge';
+import { humanise } from '@/utils/humanise';
+import { FilteredSummary, StatusPills } from '@/components/status-pills';
 import { useAuth } from '@/contexts/auth-context';
 import { useAsync } from '@/hooks/use-async';
 import { useDocumentTitle } from '@/hooks/use-document-title';
@@ -37,14 +46,26 @@ import { disastersApi } from '@/services/disasters.service';
 const PAGE_SIZE = 10;
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
+const TYPE_ICONS: Record<DisasterType, LucideIcon> = {
+  FLOOD: CloudRainIcon,
+  CYCLONE: WindIcon,
+  EARTHQUAKE: ActivityIcon,
+  LANDSLIDE: MountainIcon,
+  FIRE: FlameIcon,
+  DROUGHT: SunIcon,
+  OTHER: SirenIcon,
+};
+
 /** Filter drop-down: "All" plus the given values. */
 function Filter({
   label,
+  allLabel,
   value,
   values,
   onChange,
 }: {
   label: string;
+  allLabel: string;
   value: string;
   values: readonly string[];
   onChange: (value: string) => void;
@@ -57,10 +78,10 @@ function Filter({
         onChange(e.target.value);
       }}
     >
-      <NativeSelectOption value="">{`All ${label.toLowerCase()}s`}</NativeSelectOption>
+      <NativeSelectOption value="">{allLabel}</NativeSelectOption>
       {values.map((v) => (
         <NativeSelectOption key={v} value={v}>
-          {v}
+          {humanise(v)}
         </NativeSelectOption>
       ))}
     </NativeSelect>
@@ -115,7 +136,7 @@ export function DisastersPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         <InputGroup className="max-w-sm">
           <InputGroupInput
             aria-label="Search disasters"
@@ -131,6 +152,7 @@ export function DisastersPage() {
         </InputGroup>
         <Filter
           label="Type"
+          allLabel="All types"
           value={query.type}
           values={DISASTER_TYPES}
           onChange={(type) => {
@@ -139,21 +161,32 @@ export function DisastersPage() {
         />
         <Filter
           label="Severity"
+          allLabel="All severities"
           value={query.severity}
           values={SEVERITIES}
           onChange={(severity) => {
             setQuery({ severity, page: '1' });
           }}
         />
-        <Filter
+        <StatusPills
           label="Status"
-          value={query.status}
           values={DISASTER_STATUSES}
+          value={query.status}
           onChange={(status) => {
             setQuery({ status, page: '1' });
           }}
         />
       </div>
+
+      {data && (query.search || query.type || query.severity || query.status) ? (
+        <FilteredSummary
+          count={data.meta.pagination.totalItems}
+          nouns={['disaster', 'disasters']}
+          onClear={() => {
+            setQuery({ search: '', type: '', severity: '', status: '', page: '1' });
+          }}
+        />
+      ) : null}
 
       {error ? (
         <ErrorState message={error.message} onRetry={reload} />
@@ -171,42 +204,44 @@ export function DisastersPage() {
         </Empty>
       ) : data ? (
         <>
-          <Card className="py-0">
-            <CardContent className="px-0">
-              <Table aria-busy={isLoading}>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="pl-4">Name</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Severity</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="pr-4 text-right">Started</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.data.map((d) => (
-                    <TableRow key={d.id}>
-                      <TableCell className="pl-4 font-medium">
-                        <Link className="hover:underline" to={`${PATHS.disasters}/${d.id}`}>
-                          {d.name}
-                        </Link>
-                      </TableCell>
-                      <TableCell>{d.type}</TableCell>
-                      <TableCell>{d.severity ?? '-'}</TableCell>
-                      <TableCell>
-                        <Badge variant={d.status === 'ACTIVE' ? 'default' : 'secondary'}>
-                          {d.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="pr-4 text-right">
-                        {dateFormat.format(new Date(d.startDate))}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+          <ul
+            aria-label="Disasters"
+            aria-busy={isLoading}
+            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+          >
+            {data.data.map((d) => {
+              const Icon = TYPE_ICONS[d.type as DisasterType] ?? SirenIcon;
+              return (
+                <li
+                  key={d.id}
+                  className="relative flex flex-col gap-4 rounded-xl border bg-card p-4 transition-shadow focus-within:ring-[3px] focus-within:ring-ring/50 hover:shadow-md"
+                >
+                  <div className="flex items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-muted text-primary-muted-foreground"
+                    >
+                      <Icon className="size-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        to={`${PATHS.disasters}/${d.id}`}
+                        className="block truncate font-semibold outline-none after:absolute after:inset-0 after:rounded-xl"
+                      >
+                        {d.name}
+                      </Link>
+                      <p className="text-sm text-muted-foreground">{humanise(d.type)}</p>
+                    </div>
+                    <DisasterStatusBadge status={d.status} />
+                  </div>
+                  <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground">
+                    <SeverityBadge severity={d.severity} />
+                    <span>Started {dateFormat.format(new Date(d.startDate))}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
           <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
             <p className="text-sm text-muted-foreground">
               {data.meta.pagination.totalItems} disasters · page {data.meta.pagination.page} of{' '}

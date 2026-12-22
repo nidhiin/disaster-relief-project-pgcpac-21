@@ -16,6 +16,7 @@ import { FieldGroup } from '@repo/ui/components/field';
 import { Spinner } from '@repo/ui/components/spinner';
 import { TextField } from '@/components/form/form-fields';
 import { PageHeader } from '@/components/page-header';
+import { humanise } from '@/utils/humanise';
 import { useAuth } from '@/contexts/auth-context';
 import { useDocumentTitle } from '@/hooks/use-document-title';
 import { usersApi } from '@/services/users.service';
@@ -94,15 +95,19 @@ export function ProfilePage() {
                 <dt className="text-muted-foreground">Roles</dt>
                 <dd>
                   {user.roles.map((role) => (
-                    <Badge key={role} className="mr-1">
-                      {role}
+                    <Badge key={role} variant="info" className="mr-1">
+                      {humanise(role)}
                     </Badge>
                   ))}
                 </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Status</dt>
-                <dd>{user.isActive ? 'Active' : 'Disabled'}</dd>
+                <dd>
+                  <Badge variant={user.isActive ? 'success' : 'neutral'}>
+                    {user.isActive ? 'Active' : 'Disabled'}
+                  </Badge>
+                </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Member since</dt>

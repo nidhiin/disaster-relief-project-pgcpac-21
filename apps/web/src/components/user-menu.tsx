@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@repo/ui/components/dropdown-menu';
+import { humanise } from '@/utils/humanise';
 import { useAuth } from '@/contexts/auth-context';
 import { PATHS } from '@/routes/paths';
 
@@ -34,7 +35,7 @@ export function UserMenu() {
           <span className="truncate font-medium">{user.name}</span>
           <span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>
           <Badge variant="secondary" className="w-fit">
-            {user.roles.join(', ')}
+            {user.roles.map(humanise).join(', ')}
           </Badge>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

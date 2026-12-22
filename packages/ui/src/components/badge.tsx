@@ -15,6 +15,11 @@ const badgeVariants = cva(
         outline: 'border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground',
         ghost: 'hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50',
         link: 'text-primary underline-offset-4 hover:underline',
+        // Status colours: soft tints, so a list of statuses reads at a glance without shouting.
+        success: 'bg-success-muted text-success',
+        warning: 'bg-warning-muted text-warning',
+        info: 'bg-primary-muted text-primary-muted-foreground',
+        neutral: 'bg-muted text-muted-foreground',
       },
     },
     defaultVariants: {
