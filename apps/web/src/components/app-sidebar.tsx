@@ -1,4 +1,4 @@
-import { BoxesIcon } from 'lucide-react';
+import { TentIcon } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router';
 import {
   Sidebar,
@@ -37,7 +37,7 @@ export function AppSidebar() {
             <SidebarMenuButton size="lg" asChild>
               <Link to={PATHS.dashboard}>
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  <BoxesIcon className="size-4" />
+                  <TentIcon className="size-4" />
                 </div>
                 <span className="truncate font-semibold">{APP_NAME}</span>
               </Link>

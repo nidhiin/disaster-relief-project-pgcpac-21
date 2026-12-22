@@ -8,3 +8,30 @@
 .leaflet-container {
   font: inherit;
 }
+
+/* Landing scene: a relief camp by a river, by day and (in dark mode) by night. */
+@theme {
+  --color-sky: #eaf6ff;
+  --color-hill-far: #9fd8b4;
+  --color-hill-near: #5cbf88;
+  --color-river: #4aa8e8;
+  --color-sun: #ffc94d;
+  --color-ink: #1d2a3a;
+  --color-coral: #e24a28;
+  --color-coral-shade: #b8371b;
+  --font-friendly: 'Nunito Variable', var(--font-sans, sans-serif);
+  --animate-river: river 6s linear infinite;
+  @keyframes river {
+    to {
+      transform: translateX(-360px);
+    }
+  }
+}
+.dark {
+  --color-sky: #0f1b33;
+  --color-hill-far: #1c4a45;
+  --color-hill-near: #15372f;
+  --color-river: #1d4e86;
+  --color-sun: #e9eefb;
+  --color-ink: #eef3fb;
+}
