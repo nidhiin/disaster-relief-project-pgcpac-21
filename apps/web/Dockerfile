@@ -22,7 +22,7 @@ RUN npm ci
 COPY --from=pruner /app/out/full/ .
 RUN npx turbo run build --filter=web
 
-FROM nginx:1.29-alpine AS runner
+FROM nginx:1.31-alpine AS runner
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 80
